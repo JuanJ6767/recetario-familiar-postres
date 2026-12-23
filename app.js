@@ -154,6 +154,7 @@
     recipeView: document.getElementById('recipe-view'),
 
     headerSubtitle: document.getElementById('header-subtitle'),
+    installPwaBanner: document.getElementById('install-pwa-banner'),
     installPwaBtn: document.getElementById('install-pwa-btn'),
     openOptionsBtn: document.getElementById('open-options-btn'),
 
@@ -1778,7 +1779,7 @@
     window.addEventListener('beforeinstallprompt', (event) => {
       event.preventDefault();
       state.deferredInstallPrompt = event;
-      el.installPwaBtn.hidden = false;
+      el.installPwaBanner.hidden = false;
     });
 
     el.installPwaBtn.addEventListener('click', async () => {
@@ -1786,14 +1787,14 @@
       state.deferredInstallPrompt.prompt();
       const choice = await state.deferredInstallPrompt.userChoice;
       state.deferredInstallPrompt = null;
-      el.installPwaBtn.hidden = true;
+      el.installPwaBanner.hidden = true;
       if (choice && choice.outcome === 'accepted') {
         showToast('¡Recetario instalado en tu celular!', 'ok');
       }
     });
 
     window.addEventListener('appinstalled', () => {
-      el.installPwaBtn.hidden = true;
+      el.installPwaBanner.hidden = true;
       state.deferredInstallPrompt = null;
     });
   }
