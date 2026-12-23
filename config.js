@@ -11,12 +11,13 @@ const APP_TOKEN = '';
 window.APP_CONFIG = Object.freeze({
   API_URL,
   APP_TOKEN,
-  APP_NAME: 'Recetario Familiar',
-  APP_SUBTITLE: 'Postres de casa',
+  APP_NAME: 'Recetario de Mamá',
+  APP_SUBTITLE: 'Recetas de casa',
   STORAGE_KEYS: {
     RECIPES_CACHE: 'recetario_familiar_recetas_v1',
     CACHE_META: 'recetario_familiar_meta_v1',
     CHECKLIST_PREFIX: 'recetario_familiar_checks_v1_',
+    FAVORITES: 'recetario_familiar_favoritas_v1',
     DEMO_MODE: 'recetario_familiar_demo_mode_v1'
   }
 });

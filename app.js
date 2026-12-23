@@ -130,6 +130,7 @@
   const state = {
     recipes: [],
     filteredRecipes: [],
+    favorites: new Set(),
     selectedCategory: 'Todas',
     selectedTechnique: 'Todas',
     searchQuery: '',
@@ -198,6 +199,8 @@
     recipeTitle: document.getElementById('recipe-title'),
     recipeDescription: document.getElementById('recipe-description'),
     recipeMetaStrip: document.getElementById('recipe-meta-strip'),
+    toggleFavoriteBtn: document.getElementById('toggle-favorite-btn'),
+    toggleFavoriteLabel: document.getElementById('toggle-favorite-label'),
     recipePhotoLinks: document.getElementById('recipe-photo-links'),
     openShoppingBtn: document.getElementById('open-shopping-btn'),
 
@@ -321,17 +324,37 @@
     return !['false', '0', 'no', 'inactiva', 'inactivo', 'archivada', 'archivado', 'borrada', 'eliminada'].includes(text);
   }
 
+  const EMPTY_META_VALUES = new Set([
+    'no especificado',
+    'no especificada',
+    'sin especificar',
+    'n/a',
+    'na',
+    'ninguno',
+    'ninguna',
+    '0 minutos',
+    '0 min',
+    '0',
+    'sin coccion',
+    'no aplica',
+    '-',
+    '--'
+  ]);
+
+  function cleanMetaValue(value) {
+    const str = String(value || '').trim();
+    if (!str) return '';
+    if (EMPTY_META_VALUES.has(normalizeText(str))) return '';
+    return str;
+  }
+
   function normalizeRecipe(raw, index = 0) {
     const nombre = String(raw.nombre || raw.titulo || raw.title || `Receta ${index + 1}`).trim();
     const id = String(raw.id || raw.receta_id || raw.id_receta || raw.recipe_id || `${slugify(nombre)}-${index + 1}`).trim();
-    const rendimiento = String(raw.rendimiento || raw.porciones || '').trim();
-    const tiempoPrep = String(raw.tiempo_prep || raw.tiempo_preparacion || '').trim();
-    const tiempoCoccion = String(raw.tiempo_coccion || '').trim();
-    const tiempoResumen = String(
-      raw.tiempo ||
-      tiempoCoccion ||
-      tiempoPrep
-    ).trim();
+    const rendimiento = cleanMetaValue(raw.rendimiento || raw.porciones);
+    const tiempoPrep = cleanMetaValue(raw.tiempo_prep || raw.tiempo_preparacion);
+    const tiempoCoccion = cleanMetaValue(raw.tiempo_coccion);
+    const tiempoResumen = cleanMetaValue(raw.tiempo) || tiempoCoccion || tiempoPrep;
 
     const ingredientes = parseListField(
       raw.ingredientes_json ?? raw.ingredientes ?? raw.ingredients
@@ -346,16 +369,16 @@
       nombre,
       categoria: String(raw.categoria || raw.category || 'Postres').trim() || 'Postres',
       tecnica: String(raw.tecnica || raw.technique || 'Tradicional').trim() || 'Tradicional',
-      descripcion: String(raw.descripcion || raw.historia || raw.resumen || '').trim(),
+      descripcion: cleanMetaValue(raw.descripcion || raw.historia || raw.resumen),
       rendimiento,
       porciones: rendimiento,
-      molde_utensilios: String(raw.molde_utensilios || '').trim(),
+      molde_utensilios: cleanMetaValue(raw.molde_utensilios),
       tiempo_prep: tiempoPrep,
       tiempo_coccion: tiempoCoccion,
       tiempo: tiempoResumen,
-      temperatura: String(raw.temperatura || raw.horno || '').trim(),
-      dificultad: String(raw.dificultad || '').trim(),
-      autor: String(raw.autor || raw.fuente || '').trim(),
+      temperatura: cleanMetaValue(raw.temperatura || raw.horno),
+      dificultad: cleanMetaValue(raw.dificultad),
+      autor: cleanMetaValue(raw.autor || raw.fuente),
       foto_original_url: String(raw.foto_original_url || raw.foto_url || '').trim(),
       fecha_actualizacion: String(raw.fecha_actualizacion || raw.updated_at || '').trim(),
       activo: raw.activo !== undefined ? raw.activo : (raw.activa !== undefined ? raw.activa : true),
@@ -470,6 +493,44 @@
     }
   }
 
+  function readFavorites() {
+    try {
+      const key = CONFIG.STORAGE_KEYS.FAVORITES || 'recetario_familiar_favoritas_v1';
+      const raw = localStorage.getItem(key);
+      const list = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(list) ? list.map(String) : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  function saveFavorites() {
+    try {
+      const key = CONFIG.STORAGE_KEYS.FAVORITES || 'recetario_familiar_favoritas_v1';
+      localStorage.setItem(key, JSON.stringify(Array.from(state.favorites)));
+    } catch (_) {
+      // Silencioso
+    }
+  }
+
+  function isFavorite(recipeId) {
+    return state.favorites.has(String(recipeId));
+  }
+
+  function toggleFavorite(recipeId) {
+    const key = String(recipeId);
+    if (state.favorites.has(key)) {
+      state.favorites.delete(key);
+      saveFavorites();
+      showToast('Quitada de favoritas.');
+      return false;
+    }
+    state.favorites.add(key);
+    saveFavorites();
+    showToast('Guardada en ★ Favoritas.', 'ok');
+    return true;
+  }
+
   /* ==================== COMUNICACIÓN CON APPS SCRIPT ==================== */
   function buildGetUrl() {
     const url = new URL(CONFIG.API_URL);
@@ -546,7 +607,7 @@
     } else if (!navigator.onLine) {
       el.headerSubtitle.textContent = 'Sin internet · Guardado en tu celular';
     } else {
-      el.headerSubtitle.textContent = 'Postres hechos en casa';
+      el.headerSubtitle.textContent = 'Recetas de casa';
     }
 
     if (state.isDemoMode) {
@@ -676,23 +737,32 @@
 
   function renderFilterStrip(container, values, activeValue, onSelect) {
     container.innerHTML = '';
-    values.forEach((value) => {
+    values.forEach((entry) => {
+      const value = typeof entry === 'object' ? entry.value : entry;
+      const label = typeof entry === 'object' ? entry.label : entry;
+      const extraClass = typeof entry === 'object' && entry.extraClass ? ` ${entry.extraClass}` : '';
+      const isActive = value === activeValue;
+
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `filter-chip${value === activeValue ? ' is-active' : ''}`;
-      btn.textContent = value;
-      btn.setAttribute('aria-pressed', String(value === activeValue));
+      btn.className = `filter-chip${extraClass}${isActive ? ' is-active' : ''}`;
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(isActive));
       btn.addEventListener('click', () => onSelect(value));
       container.appendChild(btn);
     });
   }
+
+  const FAVORITES_FILTER = '__FAVORITAS__';
 
   function computeFilteredRecipes() {
     const q = normalizeText(state.searchQuery);
 
     return state.recipes
       .filter((recipe) => {
-        if (state.selectedCategory !== 'Todas' && recipe.categoria !== state.selectedCategory) {
+        if (state.selectedCategory === FAVORITES_FILTER) {
+          if (!isFavorite(recipe.id)) return false;
+        } else if (state.selectedCategory !== 'Todas' && recipe.categoria !== state.selectedCategory) {
           return false;
         }
         if (state.selectedTechnique !== 'Todas' && recipe.tecnica !== state.selectedTechnique) {
@@ -739,13 +809,25 @@
     const categories = getUniqueValues('categoria');
     const techniques = getUniqueValues('tecnica');
 
-    if (!categories.includes(state.selectedCategory)) state.selectedCategory = 'Todas';
+    if (state.selectedCategory !== FAVORITES_FILTER && !categories.includes(state.selectedCategory)) {
+      state.selectedCategory = 'Todas';
+    }
     if (!techniques.includes(state.selectedTechnique)) state.selectedTechnique = 'Todas';
 
-    // Si solo hay 1 categoría, no hace falta ruido de chips arriba
-    el.categoryFilters.hidden = categories.length <= 2;
+    const activeFavCount = state.recipes.filter((r) => isFavorite(r.id)).length;
+    const categoryEntries = [
+      { value: 'Todas', label: 'Todas' },
+      {
+        value: FAVORITES_FILTER,
+        label: activeFavCount > 0 ? `★ Favoritas (${activeFavCount})` : '★ Favoritas',
+        extraClass: 'filter-chip--fav'
+      },
+      ...categories.filter((c) => c !== 'Todas').map((c) => ({ value: c, label: c }))
+    ];
+
+    el.categoryFilters.hidden = state.recipes.length === 0;
     if (!el.categoryFilters.hidden) {
-      renderFilterStrip(el.categoryFilters, categories, state.selectedCategory, (val) => {
+      renderFilterStrip(el.categoryFilters, categoryEntries, state.selectedCategory, (val) => {
         state.selectedCategory = val;
         renderCatalog();
       });
@@ -771,6 +853,8 @@
 
     if (total === 0) {
       el.resultsSummary.textContent = 'Sin recetas todavía';
+    } else if (state.selectedCategory === FAVORITES_FILTER && !state.searchQuery.trim() && state.selectedTechnique === 'Todas') {
+      el.resultsSummary.textContent = shown === 1 ? '1 receta favorita (A–Z)' : `${shown} recetas favoritas (A–Z)`;
     } else if (hasActiveFilters) {
       const extraTech = state.selectedTechnique !== 'Todas' ? ` · Técnica: ${state.selectedTechnique}` : '';
       el.resultsSummary.textContent = `Mostrando ${shown} de ${total}${extraTech}`;
@@ -788,7 +872,7 @@
 
     if (shown === 0) {
       el.recipeGrid.hidden = true;
-      renderEmptyState('no-matches');
+      renderEmptyState(state.selectedCategory === FAVORITES_FILTER && !state.searchQuery.trim() ? 'no-favorites' : 'no-matches');
       return;
     }
 
@@ -818,9 +902,13 @@
           ? `<span class="recipe-row__progress">${checkedCount} de ${totalItems} listos</span>`
           : '';
 
+      const favStar = isFavorite(recipe.id)
+        ? '<span class="recipe-row__star" aria-label="Favorita">★</span>'
+        : '';
+
       row.innerHTML = `
         <div class="recipe-row__body">
-          <h2 class="recipe-row__title">${escapeHtml(recipe.nombre)}</h2>
+          <h2 class="recipe-row__title">${favStar}<span>${escapeHtml(recipe.nombre)}</span></h2>
           <div class="recipe-row__sub">
             ${metaParts.length ? `<p class="recipe-row__meta">${metaParts.map(escapeHtml).join(' · ')}</p>` : ''}
             ${progressBadge}
@@ -852,8 +940,24 @@
     el.emptyState.hidden = false;
     el.emptyStateActions.innerHTML = '';
 
+    if (reason === 'no-favorites') {
+      el.emptyStateTitle.textContent = 'Aún no tienes favoritas';
+      el.emptyStateMessage.textContent = 'Abre cualquier receta que prepares seguido y toca "Guardar en favoritas" para tenerla siempre a la mano.';
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'btn btn--primary btn--lg';
+      clearBtn.textContent = 'Ver todas las recetas';
+      clearBtn.addEventListener('click', () => {
+        resetFilters();
+        renderCatalog();
+      });
+      el.emptyStateActions.appendChild(clearBtn);
+      return;
+    }
+
     if (reason === 'no-matches') {
-      el.emptyStateTitle.textContent = 'No encontramos ese postre';
+      el.emptyStateTitle.textContent = 'No encontramos esa receta';
       el.emptyStateMessage.textContent = 'Prueba con otra palabra o vuelve a ver todas las recetas.';
 
       const clearBtn = document.createElement('button');
@@ -969,9 +1073,17 @@
     }
   }
 
+  function updateFavoriteButton(recipeId) {
+    const fav = isFavorite(recipeId);
+    el.toggleFavoriteBtn.classList.toggle('is-favorite', fav);
+    el.toggleFavoriteBtn.setAttribute('aria-pressed', String(fav));
+    el.toggleFavoriteLabel.textContent = fav ? 'En favoritas' : 'Guardar en favoritas';
+  }
+
   function renderRecipeDetail(recipe) {
     el.recipeKicker.textContent = [recipe.categoria, recipe.tecnica].filter(Boolean).join(' · ');
     el.recipeTitle.textContent = recipe.nombre;
+    updateFavoriteButton(recipe.id);
 
     if (recipe.descripcion) {
       el.recipeDescription.textContent = recipe.descripcion;
@@ -1928,6 +2040,12 @@
     el.cookingModeBtn.addEventListener('click', () => setCookingMode(!state.isCookingMode));
     el.exitCookingModeBtn.addEventListener('click', () => setCookingMode(false));
 
+    el.toggleFavoriteBtn.addEventListener('click', () => {
+      if (!state.currentRecipeId) return;
+      toggleFavorite(state.currentRecipeId);
+      updateFavoriteButton(state.currentRecipeId);
+    });
+
     el.openShoppingBtn.addEventListener('click', openShoppingModal);
     el.printRecipeBtn.addEventListener('click', printCurrentRecipe);
     el.openAiEditBtn.addEventListener('click', openAiEditModal);
@@ -2042,6 +2160,7 @@
   }
 
   function init() {
+    state.favorites = readFavorites();
     bindEvents();
     registerServiceWorker();
     setupInstallPrompt();

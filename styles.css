@@ -565,6 +565,34 @@ button:disabled {
   line-height: 1.22;
   letter-spacing: -0.015em;
   color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.recipe-row__star {
+  color: #c8861e;
+  font-size: 1.05rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.fav-btn.is-favorite,
+.fav-btn.is-favorite:hover:not(:disabled) {
+  background: var(--soco-bg);
+  border-color: var(--soco-border);
+  color: var(--soco-ink);
+}
+
+.fav-btn.is-favorite svg {
+  fill: #d49022;
+  stroke: #b07312;
+}
+
+.filter-chip--fav.is-active {
+  background: #6d4714;
+  border-color: #6d4714;
+  color: #ffffff;
 }
 
 .recipe-row__sub {

@@ -1,7 +1,7 @@
 {
   "name": "Recetario de Mamá",
   "short_name": "Recetario",
-  "description": "Recetario digital familiar de postres, diseñado para leer fácil en la cocina incluso sin internet.",
+  "description": "Recetario digital familiar de cocina y postres, diseñado para leer fácil en la cocina incluso sin internet.",
   "lang": "es-MX",
   "dir": "ltr",
   "start_url": "./",

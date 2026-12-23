@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Recetario de Mamá — Postres hechos en casa</title>
-  <meta name="description" content="Recetario digital familiar de postres, diseñado para leer fácil en la cocina incluso sin internet." />
+  <title>Recetario de Mamá — Recetas de casa</title>
+  <meta name="description" content="Recetario digital familiar de cocina y postres, diseñado para leer fácil en la cocina incluso sin internet." />
   <meta name="theme-color" content="#9C412B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -32,7 +32,7 @@
           </div>
           <div class="brand-copy">
             <h1>Recetario de Mamá</h1>
-            <p id="header-subtitle" class="brand-subtitle">Postres hechos en casa</p>
+            <p id="header-subtitle" class="brand-subtitle">Recetas de casa</p>
           </div>
         </div>
 
@@ -93,7 +93,7 @@
           <input
             id="search-input"
             type="search"
-            placeholder="¿Qué postre buscas? (nombre o ingrediente)"
+            placeholder="Buscar receta o ingrediente..."
             autocomplete="off"
             aria-label="Buscar receta por nombre o ingrediente"
           />
@@ -184,7 +184,7 @@
     <main class="container recipe-main">
       <article id="recipe-article" class="recipe-article">
         <header class="recipe-hero">
-          <div class="print-brand-header" aria-hidden="true">Recetario de Mamá · Postres hechos en casa</div>
+          <div class="print-brand-header" aria-hidden="true">Recetario de Mamá · Recetas de casa</div>
 
           <p id="recipe-kicker" class="recipe-kicker"></p>
           <h2 id="recipe-title" class="recipe-title"></h2>
@@ -194,6 +194,13 @@
 
           <!-- Acciones cotidianas claras (con texto completo, cero íconos misteriosos) -->
           <div class="recipe-primary-actions">
+            <button id="toggle-favorite-btn" class="btn btn--soft btn--lg fav-btn" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span id="toggle-favorite-label">Guardar en favoritas</span>
+            </button>
+
             <div id="recipe-photo-links" class="recipe-photo-links" hidden></div>
 
             <button id="open-shopping-btn" class="btn btn--soft btn--lg" type="button">
