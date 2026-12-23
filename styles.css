@@ -815,6 +815,10 @@ button:disabled {
   margin-top: 16px;
 }
 
+.recipe-photo-links {
+  display: contents;
+}
+
 @media (min-width: 520px) {
   .recipe-primary-actions {
     display: flex;
