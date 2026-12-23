@@ -690,29 +690,31 @@
   function computeFilteredRecipes() {
     const q = normalizeText(state.searchQuery);
 
-    return state.recipes.filter((recipe) => {
-      if (state.selectedCategory !== 'Todas' && recipe.categoria !== state.selectedCategory) {
-        return false;
-      }
-      if (state.selectedTechnique !== 'Todas' && recipe.tecnica !== state.selectedTechnique) {
-        return false;
-      }
-      if (!q) return true;
+    return state.recipes
+      .filter((recipe) => {
+        if (state.selectedCategory !== 'Todas' && recipe.categoria !== state.selectedCategory) {
+          return false;
+        }
+        if (state.selectedTechnique !== 'Todas' && recipe.tecnica !== state.selectedTechnique) {
+          return false;
+        }
+        if (!q) return true;
 
-      const searchable = [
-        recipe.nombre,
-        recipe.categoria,
-        recipe.tecnica,
-        recipe.descripcion,
-        ...recipe.ingredientes,
-        String(recipe.secretos_soco || ''),
-        String(recipe.notas_clima || '')
-      ]
-        .map(normalizeText)
-        .join(' ');
+        const searchable = [
+          recipe.nombre,
+          recipe.categoria,
+          recipe.tecnica,
+          recipe.descripcion,
+          ...recipe.ingredientes,
+          String(recipe.secretos_soco || ''),
+          String(recipe.notas_clima || '')
+        ]
+          .map(normalizeText)
+          .join(' ');
 
-      return searchable.includes(q);
-    });
+        return searchable.includes(q);
+      })
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }));
   }
 
   function resetFilters() {
@@ -773,7 +775,7 @@
       const extraTech = state.selectedTechnique !== 'Todas' ? ` · Técnica: ${state.selectedTechnique}` : '';
       el.resultsSummary.textContent = `Mostrando ${shown} de ${total}${extraTech}`;
     } else {
-      el.resultsSummary.textContent = total === 1 ? '1 receta guardada' : `${total} recetas guardadas`;
+      el.resultsSummary.textContent = total === 1 ? '1 receta (A–Z)' : `${total} recetas (A–Z)`;
     }
 
     el.recipeGrid.innerHTML = '';
@@ -796,50 +798,51 @@
     const fragment = document.createDocumentFragment();
 
     state.filteredRecipes.forEach((recipe) => {
-      const card = document.createElement('article');
-      card.className = 'recipe-card';
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `Abrir receta ${recipe.nombre}`);
+      const row = document.createElement('article');
+      row.className = 'recipe-row';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-label', `Abrir receta ${recipe.nombre}`);
 
       const checks = getChecklistState(recipe.id);
       const checkedCount = checks.ingredients.length + checks.steps.length;
       const totalItems = recipe.ingredientes.length + recipe.pasos.length;
 
       const metaParts = [];
+      if (recipe.categoria) metaParts.push(recipe.categoria);
       if (recipe.tiempo) metaParts.push(recipe.tiempo);
       if (recipe.rendimiento) metaParts.push(recipe.rendimiento);
-      if (!metaParts.length && recipe.ingredientes.length) {
-        metaParts.push(`${recipe.ingredientes.length} ingredientes`);
-      }
 
       const progressBadge =
         checkedCount > 0 && totalItems > 0
-          ? `<span class="recipe-card__progress">${checkedCount} de ${totalItems} listos</span>`
+          ? `<span class="recipe-row__progress">${checkedCount} de ${totalItems} listos</span>`
           : '';
 
-      card.innerHTML = `
-        <div class="recipe-card__top">
-          <span class="recipe-card__category">${escapeHtml(recipe.categoria)}</span>
-          <h2 class="recipe-card__title">${escapeHtml(recipe.nombre)}</h2>
-          ${metaParts.length ? `<p class="recipe-card__meta">${metaParts.map(escapeHtml).join(' · ')}</p>` : ''}
+      row.innerHTML = `
+        <div class="recipe-row__body">
+          <h2 class="recipe-row__title">${escapeHtml(recipe.nombre)}</h2>
+          <div class="recipe-row__sub">
+            ${metaParts.length ? `<p class="recipe-row__meta">${metaParts.map(escapeHtml).join(' · ')}</p>` : ''}
+            ${progressBadge}
+          </div>
         </div>
-        <div class="recipe-card__footer">
-          ${progressBadge}
-          <span class="card-arrow">Ver receta →</span>
-        </div>
+        <span class="recipe-row__chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </span>
       `;
 
       const openHandler = () => openRecipe(recipe.id);
-      card.addEventListener('click', openHandler);
-      card.addEventListener('keydown', (e) => {
+      row.addEventListener('click', openHandler);
+      row.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           openHandler();
         }
       });
 
-      fragment.appendChild(card);
+      fragment.appendChild(row);
     });
 
     el.recipeGrid.appendChild(fragment);
