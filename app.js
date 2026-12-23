@@ -376,7 +376,23 @@
 
   function normalizeRecipe(raw, index = 0) {
     const nombre = String(raw.nombre || raw.titulo || raw.title || `Receta ${index + 1}`).trim();
-    const id = String(raw.id || raw.receta_id || raw.recipe_id || `${slugify(nombre)}-${index + 1}`).trim();
+    const id = String(raw.id || raw.receta_id || raw.id_receta || raw.recipe_id || `${slugify(nombre)}-${index + 1}`).trim();
+    const rendimiento = String(raw.rendimiento || raw.porciones || '').trim();
+    const tiempoPrep = String(raw.tiempo_prep || raw.tiempo_preparacion || '').trim();
+    const tiempoCoccion = String(raw.tiempo_coccion || '').trim();
+    const tiempoResumen = String(
+      raw.tiempo ||
+      [tiempoPrep && `Prep: ${tiempoPrep}`, tiempoCoccion && `Cocción: ${tiempoCoccion}`]
+        .filter(Boolean)
+        .join(' · ')
+    ).trim();
+
+    const ingredientes = parseListField(
+      raw.ingredientes_json ?? raw.ingredientes ?? raw.ingredients
+    );
+    const pasos = parseListField(
+      raw.pasos_json ?? raw.pasos ?? raw.procedimiento ?? raw.preparacion ?? raw.steps
+    );
 
     return {
       ...raw,
@@ -385,16 +401,22 @@
       categoria: String(raw.categoria || raw.category || 'Postres').trim() || 'Postres',
       tecnica: String(raw.tecnica || raw.technique || 'Tradicional').trim() || 'Tradicional',
       descripcion: String(raw.descripcion || raw.historia || raw.resumen || '').trim(),
-      porciones: String(raw.porciones || raw.rendimiento || '').trim(),
-      tiempo: String(raw.tiempo || raw.tiempo_prep || raw.tiempo_preparacion || '').trim(),
+      rendimiento,
+      porciones: rendimiento,
+      molde_utensilios: String(raw.molde_utensilios || '').trim(),
+      tiempo_prep: tiempoPrep,
+      tiempo_coccion: tiempoCoccion,
+      tiempo: tiempoResumen,
       temperatura: String(raw.temperatura || raw.horno || '').trim(),
       dificultad: String(raw.dificultad || '').trim(),
       autor: String(raw.autor || raw.fuente || '').trim(),
       foto_original_url: String(raw.foto_original_url || raw.foto_url || '').trim(),
+      fecha_actualizacion: String(raw.fecha_actualizacion || raw.updated_at || '').trim(),
+      activo: raw.activo !== undefined ? raw.activo : (raw.activa !== undefined ? raw.activa : true),
       secretos_soco: raw.secretos_soco ?? raw.secretos ?? '',
       notas_clima: raw.notas_clima ?? raw.clima ?? '',
-      ingredientes: parseListField(raw.ingredientes || raw.ingredients),
-      pasos: parseListField(raw.pasos || raw.procedimiento || raw.preparacion || raw.steps)
+      ingredientes,
+      pasos
     };
   }
 
@@ -1015,9 +1037,11 @@
 
     // Metadatos
     const metaEntries = [
-      ['Porciones', recipe.porciones],
-      ['Tiempo', recipe.tiempo],
+      ['Rendimiento', recipe.rendimiento || recipe.porciones],
+      ['Preparación', recipe.tiempo_prep || (!recipe.tiempo_coccion ? recipe.tiempo : '')],
+      ['Cocción', recipe.tiempo_coccion],
       ['Temperatura / Horno', recipe.temperatura],
+      ['Molde y utensilios', recipe.molde_utensilios],
       ['Dificultad', recipe.dificultad],
       ['Autor / Fuente', recipe.autor]
     ].filter(([, val]) => Boolean(val));
@@ -1609,14 +1633,19 @@
 
       if (recetaPropuesta) {
         const previewLines = [];
+        const propIng = recetaPropuesta.ingredientes_json ?? recetaPropuesta.ingredientes;
+        const propPasos = recetaPropuesta.pasos_json ?? recetaPropuesta.pasos;
         if (recetaPropuesta.nombre) previewLines.push(`Nombre: ${recetaPropuesta.nombre}`);
+        if (recetaPropuesta.rendimiento) previewLines.push(`Rendimiento: ${recetaPropuesta.rendimiento}`);
+        if (recetaPropuesta.molde_utensilios) previewLines.push(`Molde y utensilios: ${recetaPropuesta.molde_utensilios}`);
+        if (recetaPropuesta.temperatura) previewLines.push(`Temperatura: ${recetaPropuesta.temperatura}`);
         if (recetaPropuesta.secretos_soco) previewLines.push(`Secretos de Soco: ${formatPreviewValue(recetaPropuesta.secretos_soco)}`);
         if (recetaPropuesta.notas_clima) previewLines.push(`Notas de clima: ${formatPreviewValue(recetaPropuesta.notas_clima)}`);
-        if (recetaPropuesta.ingredientes) {
-          previewLines.push(`Ingredientes:\n- ${parseListField(recetaPropuesta.ingredientes).join('\n- ')}`);
+        if (propIng) {
+          previewLines.push(`Ingredientes:\n- ${parseListField(propIng).join('\n- ')}`);
         }
-        if (recetaPropuesta.pasos) {
-          previewLines.push(`Pasos:\n${parseListField(recetaPropuesta.pasos).map((p, i) => `${i + 1}. ${p}`).join('\n')}`);
+        if (propPasos) {
+          previewLines.push(`Pasos:\n${parseListField(propPasos).map((p, i) => `${i + 1}. ${p}`).join('\n')}`);
         }
         el.aiPreviewContent.textContent = previewLines.join('\n\n') || JSON.stringify(recetaPropuesta, null, 2);
         el.aiPreviewDetails.hidden = false;
@@ -1661,11 +1690,20 @@
         cambios_detectados
       } = state.aiProposal;
 
+      const recetaParaGuardar = {
+        ...recetaPropuesta,
+        ingredientes_json: JSON.stringify(recetaPropuesta.ingredientes || []),
+        pasos_json: JSON.stringify(recetaPropuesta.pasos || []),
+        activo: recetaPropuesta.activo !== undefined ? recetaPropuesta.activo : true
+      };
+
       const saveResponse = await postToAppsScript({
         action: 'guardar_receta',
-        receta: recetaPropuesta,
+        id_receta: recetaOriginal.id,
+        receta: recetaParaGuardar,
         receta_original: recetaOriginal,
         texto_dictado: textoDictado,
+        texto_original_dictado: textoDictado,
         resumen_cambio_ia,
         cambios_detectados
       });
@@ -1717,10 +1755,12 @@
       if (navigator.onLine) {
         await postToAppsScript({
           action: 'registrar_nota_descartada',
+          id_receta: proposal.recetaOriginal.id,
           receta_id: proposal.recetaOriginal.id,
           receta_nombre: proposal.recetaOriginal.nombre,
           receta: proposal.recetaOriginal,
           texto_dictado: proposal.textoDictado,
+          texto_original_dictado: proposal.textoDictado,
           resumen_cambio_ia: proposal.resumen_cambio_ia,
           cambios_detectados: proposal.cambios_detectados
         });

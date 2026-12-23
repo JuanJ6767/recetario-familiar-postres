@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'recetario-familiar-shell-v1';
+const SHELL_CACHE = 'recetario-familiar-shell-v2';
 const RUNTIME_CACHE = 'recetario-familiar-runtime-v1';
 const API_CACHE = 'recetario-familiar-api-v1';
 
