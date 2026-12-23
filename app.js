@@ -1982,7 +1982,14 @@
         const added = Array.isArray(result.procesadas) ? result.procesadas : [];
         const errs = Array.isArray(result.errores) ? result.errores : [];
 
-        if (added.length > 0) {
+        if (added.length > 0 && errs.length > 0) {
+          showToast(
+            `Se agregaron ${added.length}, pero ${errs.length} foto(s) fallaron (${errs[0].archivo || 'revisar'}). Toca el botón otra vez para reintentar.`,
+            'error',
+            6000
+          );
+          await syncRecipes({ exitDemo: true });
+        } else if (added.length > 0) {
           showToast(
             added.length === 1
               ? `¡Se agregó "${added[0]}" al recetario!`
@@ -1992,7 +1999,13 @@
           );
           await syncRecipes({ exitDemo: true });
         } else if (errs.length > 0) {
-          showToast(`No se pudo leer una foto: ${errs[0].error || 'error'}`, 'error', 4200);
+          showToast(
+            `No se pudo leer ${errs[0].archivo || 'una foto'}: ${errs[0].error || 'error'}`,
+            'error',
+            5500
+          );
+        } else if (typeof result.omitidas === 'number' && result.omitidas > 0) {
+          showToast(`Todo al día: las ${result.omitidas} fotos de Drive ya están cargadas.`, 'ok', 4000);
         } else {
           showToast('No había fotos nuevas por agregar.');
         }
