@@ -1,6 +1,6 @@
 /**
- * Recetario Familiar de Postres — Lógica principal de la PWA
- * Sin dependencias externas, 100% compatible con GitHub Pages y Google Apps Script.
+ * Recetario de Mamá — Lógica principal de la PWA (Enfoque "Simple Primero")
+ * Compatible con GitHub Pages, Google Apps Script y la hoja "Recetario de Mamá".
  */
 
 (() => {
@@ -17,15 +17,17 @@
     }
   };
 
-  /* ==================== DATOS DE PRUEBA LOCALES ==================== */
+  /* ==================== RECETAS DE EJEMPLO LOCALES ==================== */
   const DEMO_RECIPES = [
     {
       id: 'pastel-tres-leches-abuela',
       nombre: 'Pastel de Tres Leches de la Abuela',
       categoria: 'Pasteles',
       tecnica: 'Horneado',
-      porciones: '12 porciones',
-      tiempo: '1 h 15 min',
+      rendimiento: '12 porciones',
+      molde_utensilios: 'Molde rectangular de 22 × 32 cm',
+      tiempo_prep: '25 min',
+      tiempo_coccion: '30 min',
       temperatura: '180 °C',
       descripcion: 'Bizcocho esponjoso de vainilla sin mantequilla que absorbe las tres leches sin deshacerse.',
       ingredientes: [
@@ -40,27 +42,29 @@
         'Canela molida al gusto para espolvorear'
       ],
       pasos: [
-        'Precalienta el horno a 180 °C y engrasa ligeramente solo el fondo de un molde rectangular de 22 × 32 cm (sin enharinar las paredes para que la esponja suba pareja).',
-        'Bate las claras a velocidad media-alta hasta formar picos suaves; añade la mitad del azúcar en forma de lluvia y sigue batiendo hasta lograr un merengue brillante.',
-        'En otro tazón, bate las yemas con el azúcar restante y la vainilla durante 4 minutos hasta que espesen y aclaren.',
-        'Incorpora las yemas al merengue con movimientos envolventes suaves usando espátula de silicón.',
-        'Agrega la harina cernida con el polvo para hornear en tres tandas, doblando suavemente para no bajar el aire.',
-        'Vierte en el molde y hornea de 25 a 30 minutos hasta que al insertar un palillo salga limpio. Deja entibiar 15 minutos.',
-        'Licúa la leche evaporada, la leche condensada y la media crema. Pica el bizcocho tibio con un tenedor y baña poco a poco en dos rondas.',
-        'Refrigera al menos 4 horas (mejor toda la noche) antes de decorar con crema batida y canela.'
+        'Precalienta el horno a 180 °C y engrasa solo el fondo del molde rectangular (sin enharinar las paredes para que suba parejo).',
+        'Bate las claras a velocidad media-alta hasta formar picos suaves; añade la mitad del azúcar poco a poco hasta lograr un merengue brillante.',
+        'En otro tazón, bate las yemas con el resto del azúcar y la vainilla durante 4 minutos hasta que espesen.',
+        'Une las yemas con el merengue haciendo movimientos suaves y envolventes con espátula.',
+        'Agrega la harina cernida con el polvo para hornear en tres partes, mezclando con suavidad.',
+        'Hornea de 25 a 30 minutos hasta que al meter un palillo salga limpio. Deja entibiar 15 minutos.',
+        'Licúa las tres leches, pica el pan tibio con un tenedor y báñalo poco a poco.',
+        'Refrigera al menos 4 horas (mejor toda la noche) antes de decorar con crema y canela.'
       ],
-      secretos_soco: 'Baña el pan cuando todavía esté tibio y la mezcla de leches a temperatura ambiente; así la miga absorbe parejo hasta las esquinas sin escurrir.',
-      notas_clima: 'En días muy húmedos o de lluvia, agrega 1 cucharada extra de harina cernida y verifica 3 minutos antes de abrir el horno para evitar que se hunda del centro.',
+      secretos_soco: 'Baña el pan cuando todavía esté tibio y las leches a temperatura ambiente; así absorbe parejo hasta las esquinas.',
+      notas_clima: 'En días muy húmedos o de lluvia, agrega 1 cucharada extra de harina cernida y no abras el horno antes de tiempo.',
       foto_original_url: 'https://drive.google.com/',
-      activa: true
+      activo: true
     },
     {
       id: 'chocoflan-bano-maria',
       nombre: 'Chocoflan Imposible en Baño María',
       categoria: 'Flanes y Gelatinas',
       tecnica: 'Baño María',
-      porciones: '10 porciones',
-      tiempo: '1 h 30 min',
+      rendimiento: '10 porciones',
+      molde_utensilios: 'Molde de rosca y charola honda',
+      tiempo_prep: '25 min',
+      tiempo_coccion: '60 min',
       temperatura: '180 °C',
       descripcion: 'Clásico pastel imposible con caramelo dorado, flan cremoso de queso y pan húmedo de cacao.',
       ingredientes: [
@@ -78,108 +82,47 @@
         '1 cucharadita de bicarbonato de sodio'
       ],
       pasos: [
-        'Derrite los 3/4 de taza de azúcar a fuego bajo en una sartén hasta obtener un caramelo ámbar claro y cubre el fondo de una rosca o molde hondo.',
-        'Licúa la leche condensada, leche evaporada, queso crema, 5 huevos y vainilla durante 45 segundos sin generar demasiada espuma.',
-        'Mezcla aparte los ingredientes secos del pastel de chocolate y une con el aceite, los 2 huevos y la leche tibia hasta integrar sin grumos.',
-        'Vierte primero la mezcla de chocolate sobre el caramelo frío y después vierte el flan suavemente sobre el dorso de una cuchara para no mezclar capas.',
-        'Cubre bien con papel aluminio, coloca dentro de una charola con agua caliente hasta la mitad del molde y hornea a 180 °C por 60 minutos.',
-        'Deja enfriar por completo a temperatura ambiente y refrigera mínimo 6 horas antes de desmoldar.'
+        'Derrite el azúcar a fuego bajo hasta lograr un caramelo dorado claro y cubre el fondo del molde.',
+        'Licúa la leche condensada, evaporada, queso crema, 5 huevos y vainilla durante 45 segundos.',
+        'Mezcla aparte los secos del pan de chocolate y une con el aceite, los 2 huevos y la leche tibia.',
+        'Vierte primero la mezcla de chocolate sobre el caramelo frío y encima el flan suavemente sobre una cuchara.',
+        'Tapa bien con papel aluminio y hornea a baño María a 180 °C por 60 minutos.',
+        'Deja enfriar por completo y refrigera mínimo 6 horas antes de desmoldar.'
       ],
-      secretos_soco: 'Nunca desmoldes en caliente: pasa la base del molde 15 segundos sobre agua tibia justo antes de voltearlo para que el caramelo caiga brillante.',
-      notas_clima: 'En ciudades con altura superior a 2,000 m s. n. m., reduce el bicarbonato a 3/4 de cucharadita y hornea 5 minutos adicionales.',
+      secretos_soco: 'Nunca desmoldes en caliente: pasa el fondo del molde 15 segundos sobre agua tibia justo antes de voltearlo.',
+      notas_clima: 'En zonas altas, reduce el bicarbonato a 3/4 de cucharadita y hornea 5 minutos extra.',
       foto_original_url: '',
-      activa: true
+      activo: true
     },
     {
       id: 'pay-limon-clasico',
       nombre: 'Pay de Limón Clásico',
       categoria: 'Pays y Tartas',
       tecnica: 'Sin Horno',
-      porciones: '8 porciones',
-      tiempo: '25 min + refrigeración',
+      rendimiento: '8 porciones',
+      molde_utensilios: 'Molde para pay de 23 cm y licuadora',
+      tiempo_prep: '25 min',
+      tiempo_coccion: '4 h refrigeración',
       temperatura: 'Refrigeración',
-      descripcion: 'Cremoso, fresco y con el equilibrio exacto de acidez sobre costra crujiente de galleta María.',
+      descripcion: 'Cremoso, fresco y con el punto exacto de limón sobre base de galleta María.',
       ingredientes: [
-        '2 paquetes (340 g) de galletas María molidas finamente',
+        '2 paquetes (340 g) de galletas María molidas',
         '135 g de mantequilla sin sal derretida',
         '1 lata (387 g) de leche condensada',
         '1 lata (360 g) de leche evaporada bien fría',
-        '1/2 taza (120 ml) de jugo de limón verde recién exprimido y colado',
+        '1/2 taza (120 ml) de jugo de limón recién exprimido y colado',
         'Ralladura fina de 2 limones verdes'
       ],
       pasos: [
-        'Mezcla la galleta molida con la mantequilla derretida hasta lograr textura de arena húmeda.',
-        'Presiona firmemente sobre el fondo y paredes de un molde para pay de 23 cm; refrigera 15 minutos.',
+        'Mezcla la galleta molida con la mantequilla derretida y presiona en el molde; refrigera 15 minutos.',
         'Licúa la leche condensada con la leche evaporada fría durante 1 minuto.',
-        'Con la licuadora en velocidad baja, vierte el jugo de limón en hilo fino hasta que la mezcla espese de inmediato.',
-        'Vierte sobre la base de galleta, alisa la superficie y espolvorea la ralladura de limón.',
-        'Refrigera al menos 4 horas hasta que corte firme y limpio.'
+        'Con la licuadora en velocidad baja, vierte el jugo de limón en hilo fino hasta que espese.',
+        'Vierte sobre la base de galleta, espolvorea la ralladura y refrigera al menos 4 horas.'
       ],
-      secretos_soco: 'Usa limón recién exprimido y nunca licúes la ralladura porque puede amargar; colócala siempre al final por encima.',
-      notas_clima: 'En época de calor intenso, mete las latas de leche al congelador 20 minutos antes de licuar para que cuaje más firme.',
+      secretos_soco: 'Usa limón recién exprimido y nunca licúes la ralladura porque amarga; ponla siempre al final encima.',
+      notas_clima: 'En días calurosos, mete las latas de leche al congelador 20 minutos antes de licuar para que cuaje firme.',
       foto_original_url: '',
-      activa: true
-    },
-    {
-      id: 'galletas-mantequilla-nuez',
-      nombre: 'Galletas de Mantequilla y Nuez',
-      categoria: 'Galletas',
-      tecnica: 'Horneado',
-      porciones: '28 galletas',
-      tiempo: '45 min',
-      temperatura: '175 °C',
-      descripcion: 'Polvorosas, suaves al morder y cubiertas con un toque ligero de azúcar glass.',
-      ingredientes: [
-        '225 g de mantequilla sin sal suavizada',
-        '1/2 taza de azúcar glass (+ extra para revolcar)',
-        '1 cucharadita de extracto de vainilla',
-        '2 tazas (260 g) de harina de trigo',
-        '1 taza (110 g) de nuez pecana picada finamente',
-        '1 pizca de sal fina'
-      ],
-      pasos: [
-        'Acrema la mantequilla con el azúcar glass y la vainilla hasta que quede pálida y cremosa.',
-        'Agrega la harina cernida con la sal y mezcla solo hasta unir sin trabajar de más la masa.',
-        'Incorpora la nuez picada y refrigera la masa 20 minutos para formar bolitas con facilidad.',
-        'Forma bolitas de unos 20 g y acomódalas en una charola con papel encerado dejando 3 cm entre cada una.',
-        'Hornea a 175 °C durante 14 a 16 minutos: deben verse mate por arriba y apenas doradas en la base.',
-        'Espera 5 minutos a que entibien y pásalas por azúcar glass; repite una segunda capa ya frías.'
-      ],
-      secretos_soco: 'Tuesta ligeramente la nuez 5 minutos en sartén seca y déjala enfriar antes de picarla: el aroma se multiplica.',
-      notas_clima: 'Si la cocina está calurosa y la mantequilla se ablanda de más, refrigera las charolas ya formadas 10 minutos antes de meterlas al horno para que no se extiendan.',
-      foto_original_url: '',
-      activa: true
-    },
-    {
-      id: 'arroz-con-leche-canela',
-      nombre: 'Arroz con Leche Cremoso de Canela',
-      categoria: 'Postres de Estufa',
-      tecnica: 'Estufa',
-      porciones: '8 porciones',
-      tiempo: '50 min',
-      temperatura: 'Fuego bajo',
-      descripcion: 'Postre reconfortante de cocción lenta con raja de canela, cáscara de naranja y textura aterciopelada.',
-      ingredientes: [
-        '1 taza de arroz grano largo o Morelos remojado 20 minutos y escurrido',
-        '3 tazas de agua',
-        '2 rajas de canela mexicana',
-        '1 tira de cáscara de naranja (sin la parte blanca)',
-        '3 tazas de leche entera',
-        '1 lata de leche evaporada',
-        '1/2 a 3/4 lata de leche condensada (al gusto)',
-        '1/3 taza de pasitas (opcional)'
-      ],
-      pasos: [
-        'Hierve el agua con las rajas de canela y la cáscara de naranja por 5 minutos para infusionar.',
-        'Añade el arroz escurrido y cocina tapado a fuego medio-bajo unos 15 minutos hasta que casi se consuma el agua y el grano esté tierno.',
-        'Retira la cáscara de naranja, vierte la leche entera y la leche evaporada, y cocina destapado a fuego bajo moviendo cada 3 minutos.',
-        'Cuando comience a espesar (unos 20 minutos), agrega la leche condensada y las pasitas.',
-        'Apaga el fuego cuando todavía se vea ligeramente caldoso, ya que espesa bastante al enfriar.'
-      ],
-      secretos_soco: 'Mueve siempre con cuchara de madera raspando suavemente el fondo en forma de ocho para que el almidón suelte cremosidad sin pegarse.',
-      notas_clima: 'En invierno se disfruta tibio con canela recién molida; en verano sirve bien frío con un chorrito extra de leche evaporada al momento de servir.',
-      foto_original_url: '',
-      activa: true
+      activo: true
     }
   ];
 
@@ -210,11 +153,16 @@
     catalogView: document.getElementById('catalog-view'),
     recipeView: document.getElementById('recipe-view'),
 
-    syncStatusPill: document.getElementById('sync-status-pill'),
-    syncStatusText: document.getElementById('sync-status-text'),
+    headerSubtitle: document.getElementById('header-subtitle'),
     installPwaBtn: document.getElementById('install-pwa-btn'),
+    openOptionsBtn: document.getElementById('open-options-btn'),
+
+    optionsModal: document.getElementById('options-modal'),
+    optionsSyncInfo: document.getElementById('options-sync-info'),
+    techniqueFilters: document.getElementById('technique-filters'),
     refreshBtn: document.getElementById('refresh-btn'),
     exportJsonBtn: document.getElementById('export-json-btn'),
+    optionsDemoBtn: document.getElementById('options-demo-btn'),
 
     demoBanner: document.getElementById('demo-banner'),
     demoRetrySyncBtn: document.getElementById('demo-retry-sync-btn'),
@@ -226,7 +174,6 @@
     searchInput: document.getElementById('search-input'),
     clearSearchBtn: document.getElementById('clear-search-btn'),
     categoryFilters: document.getElementById('category-filters'),
-    techniqueFilters: document.getElementById('technique-filters'),
     resultsSummary: document.getElementById('results-summary'),
     resetFiltersBtn: document.getElementById('reset-filters-btn'),
 
@@ -240,19 +187,17 @@
 
     backToCatalogBtn: document.getElementById('back-to-catalog-btn'),
     cookingModeBtn: document.getElementById('cooking-mode-btn'),
+    cookingModeBtnLabel: document.getElementById('cooking-mode-btn-label'),
     cookingModeBanner: document.getElementById('cooking-mode-banner'),
     cookingModeStatusText: document.getElementById('cooking-mode-status-text'),
     exitCookingModeBtn: document.getElementById('exit-cooking-mode-btn'),
-    openShoppingBtn: document.getElementById('open-shopping-btn'),
-    printRecipeBtn: document.getElementById('print-recipe-btn'),
-    openAiEditBtn: document.getElementById('open-ai-edit-btn'),
 
-    recipeTags: document.getElementById('recipe-tags'),
+    recipeKicker: document.getElementById('recipe-kicker'),
     recipeTitle: document.getElementById('recipe-title'),
     recipeDescription: document.getElementById('recipe-description'),
     recipeMetaStrip: document.getElementById('recipe-meta-strip'),
-    recipePhotoSection: document.getElementById('recipe-photo-section'),
     recipePhotoLink: document.getElementById('recipe-photo-link'),
+    openShoppingBtn: document.getElementById('open-shopping-btn'),
 
     familyNotesSection: document.getElementById('family-notes-section'),
     secretosSocoCard: document.getElementById('secretos-soco-card'),
@@ -262,15 +207,14 @@
 
     ingredientsProgress: document.getElementById('ingredients-progress'),
     ingredientsList: document.getElementById('ingredients-list'),
-    inlineShoppingBtn: document.getElementById('inline-shopping-btn'),
     resetIngredientsBtn: document.getElementById('reset-ingredients-btn'),
 
     stepsProgress: document.getElementById('steps-progress'),
     stepsList: document.getElementById('steps-list'),
     resetStepsBtn: document.getElementById('reset-steps-btn'),
 
-    bottomAiEditBtn: document.getElementById('bottom-ai-edit-btn'),
-    bottomPrintBtn: document.getElementById('bottom-print-btn'),
+    openAiEditBtn: document.getElementById('open-ai-edit-btn'),
+    printRecipeBtn: document.getElementById('print-recipe-btn'),
     printFooterMeta: document.getElementById('print-footer-meta'),
 
     shoppingModal: document.getElementById('shopping-modal'),
@@ -307,7 +251,7 @@
     toastContainer: document.getElementById('toast-container')
   };
 
-  /* ==================== UTILIDADES GENERALES ==================== */
+  /* ==================== UTILIDADES ==================== */
   function normalizeText(value) {
     return String(value || '')
       .normalize('NFD')
@@ -346,7 +290,6 @@
     if (typeof raw === 'string') {
       const trimmed = raw.trim();
       if (!trimmed) return [];
-      // Soporta JSON serializado dentro de una celda de Google Sheets
       if ((trimmed.startsWith('[') && trimmed.endsWith(']')) || (trimmed.startsWith('{') && trimmed.endsWith('}'))) {
         try {
           const parsed = JSON.parse(trimmed);
@@ -382,9 +325,8 @@
     const tiempoCoccion = String(raw.tiempo_coccion || '').trim();
     const tiempoResumen = String(
       raw.tiempo ||
-      [tiempoPrep && `Prep: ${tiempoPrep}`, tiempoCoccion && `Cocción: ${tiempoCoccion}`]
-        .filter(Boolean)
-        .join(' · ')
+      tiempoCoccion ||
+      tiempoPrep
     ).trim();
 
     const ingredientes = parseListField(
@@ -463,6 +405,15 @@
     }, duration);
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   /* ==================== PERSISTENCIA EN LOCALSTORAGE ==================== */
   function readCachedRecipes() {
     try {
@@ -486,7 +437,7 @@
       localStorage.setItem(CONFIG.STORAGE_KEYS.CACHE_META, JSON.stringify({ updatedAt }));
       state.cacheUpdatedAt = updatedAt;
     } catch (_) {
-      // Silencioso si el almacenamiento está lleno o restringido
+      // Silencioso si no hay cuota
     }
   }
 
@@ -511,7 +462,7 @@
         JSON.stringify(checklistState)
       );
     } catch (_) {
-      // Silencioso si no hay cuota
+      // Silencioso
     }
   }
 
@@ -530,7 +481,7 @@
     try {
       return JSON.parse(text);
     } catch (_) {
-      throw new Error('La respuesta del servidor no tiene formato JSON válido.');
+      throw new Error('La respuesta del servidor no tiene formato válido.');
     }
   }
 
@@ -554,7 +505,7 @@
   }
 
   /**
-   * Envío POST usando text/plain;charset=utf-8 para evitar preflight CORS con Apps Script.
+   * POST usando text/plain;charset=utf-8 para evitar errores de CORS con Apps Script.
    */
   async function postToAppsScript(payload) {
     const body = { ...payload };
@@ -582,26 +533,34 @@
     return data;
   }
 
-  /* ==================== SINCRONIZACIÓN Y ESTADO DE RED ==================== */
-  function updateSyncPill(mode, label) {
-    el.syncStatusPill.classList.remove(
-      'status-pill--online',
-      'status-pill--offline',
-      'status-pill--syncing'
-    );
-    el.syncStatusPill.classList.add(`status-pill--${mode}`);
-    el.syncStatusText.textContent = label;
-  }
+  /* ==================== SINCRONIZACIÓN Y ESTADO HUMANO ==================== */
+  function updateFriendlyStatus(message) {
+    if (message) {
+      el.headerSubtitle.textContent = message;
+    } else if (state.isDemoMode) {
+      el.headerSubtitle.textContent = 'Recetas de ejemplo';
+    } else if (!navigator.onLine) {
+      el.headerSubtitle.textContent = 'Sin internet · Guardado en tu celular';
+    } else {
+      el.headerSubtitle.textContent = 'Postres hechos en casa';
+    }
 
-  function updateCacheFooter() {
     if (state.isDemoMode) {
-      el.cacheTimestampText.textContent = 'Mostrando recetas de prueba locales en tu dispositivo.';
+      el.optionsSyncInfo.textContent = 'Viendo recetas de ejemplo locales';
+      el.optionsDemoBtn.querySelector('span').textContent = 'Volver a mis recetas';
+      el.cacheTimestampText.textContent = 'Viendo recetas de ejemplo.';
       return;
     }
+
+    el.optionsDemoBtn.querySelector('span').textContent = 'Ver recetas de ejemplo';
+
     if (state.cacheUpdatedAt) {
-      el.cacheTimestampText.textContent = `Última sincronización: ${formatRelativeDate(state.cacheUpdatedAt)} · Disponible sin conexión.`;
+      const formatted = formatRelativeDate(state.cacheUpdatedAt);
+      el.optionsSyncInfo.textContent = `Actualizado el ${formatted}`;
+      el.cacheTimestampText.textContent = `Guardado en tu celular (${formatted}) · Funciona sin internet.`;
     } else {
-      el.cacheTimestampText.textContent = 'Lectura sin conexión lista en cuanto se carguen tus recetas.';
+      el.optionsSyncInfo.textContent = navigator.onLine ? 'Conectado al recetario' : 'Sin conexión a internet';
+      el.cacheTimestampText.textContent = 'Tus recetas se guardan automáticamente para leerlas sin internet.';
     }
   }
 
@@ -615,17 +574,17 @@
     if (!navigator.onLine) {
       state.isOffline = true;
       state.isLoading = false;
-      updateSyncPill('offline', state.recipes.length ? 'Sin conexión · Caché' : 'Sin conexión');
+      updateFriendlyStatus();
       renderCatalog();
       if (manual) {
-        showToast('Sin conexión. Mostrando recetas guardadas localmente.');
+        showToast('Sin internet. Sigues viendo las recetas guardadas en tu celular.');
       }
       return;
     }
 
     el.refreshBtn.classList.add('is-spinning');
     el.refreshBtn.disabled = true;
-    updateSyncPill('syncing', 'Sincronizando...');
+    updateFriendlyStatus('Buscando recetas...');
 
     try {
       const remoteRecipes = await fetchActiveRecipesFromApi();
@@ -638,38 +597,37 @@
         el.demoBanner.hidden = true;
         state.recipes = remoteRecipes;
         saveCachedRecipes(remoteRecipes);
-        updateSyncPill('online', 'Sincronizado');
         if (manual) {
-          showToast(`Se actualizaron ${remoteRecipes.length} recetas.`, 'ok');
+          showToast(
+            remoteRecipes.length === 1
+              ? 'Recetario actualizado (1 receta).'
+              : `Recetario actualizado (${remoteRecipes.length} recetas).`,
+            'ok'
+          );
         }
       } else {
-        // Hoja vacía en Google Sheets
         saveCachedRecipes([]);
         if (!state.isDemoMode) {
           state.recipes = [];
-          updateSyncPill('online', 'Hoja vacía');
-        } else {
-          updateSyncPill('syncing', 'Datos de prueba');
         }
         if (manual) {
-          showToast('Conectado al Sheet, pero aún no hay recetas activas.');
+          showToast('Todavía no hay recetas nuevas en la hoja.');
         }
       }
     } catch (error) {
       state.isLoading = false;
-      const hasLocalData = state.recipes.length > 0;
-      updateSyncPill('offline', hasLocalData ? 'Caché local' : 'Sin conexión');
       if (manual) {
         showToast(
-          hasLocalData
-            ? 'No se pudo contactar al servidor. Se conserva la copia local.'
-            : `No se pudo cargar el recetario: ${error.message}`,
+          state.recipes.length
+            ? 'No se pudo actualizar ahora. Se mantienen las recetas guardadas.'
+            : `No se pudo conectar: ${error.message}`,
           'error'
         );
       }
     } finally {
       el.refreshBtn.classList.remove('is-spinning');
       el.refreshBtn.disabled = false;
+      updateFriendlyStatus();
       renderCatalog();
       if (state.currentRecipeId) {
         const stillExists = getRecipeById(state.currentRecipeId);
@@ -684,10 +642,10 @@
     state.recipes = DEMO_RECIPES.map((r, i) => normalizeRecipe(r, i));
     localStorage.setItem(CONFIG.STORAGE_KEYS.DEMO_MODE, '1');
     el.demoBanner.hidden = false;
-    updateSyncPill('syncing', 'Datos de prueba');
     resetFilters();
+    updateFriendlyStatus();
     renderCatalog();
-    showToast('Recetas de prueba cargadas para previsualizar el diseño.', 'ok');
+    showToast('Se cargaron recetas de ejemplo.', 'ok');
   }
 
   function exitDemoData() {
@@ -697,8 +655,8 @@
     const cached = readCachedRecipes();
     state.recipes = cached.recipes;
     state.cacheUpdatedAt = cached.updatedAt;
-    updateSyncPill(navigator.onLine ? 'online' : 'offline', navigator.onLine ? 'En línea' : 'Sin conexión');
     resetFilters();
+    updateFriendlyStatus();
     renderCatalog();
   }
 
@@ -764,7 +722,7 @@
   function renderCatalog() {
     el.loadingState.hidden = !state.isLoading;
     el.demoBanner.hidden = !state.isDemoMode;
-    updateCacheFooter();
+    updateFriendlyStatus();
 
     if (state.isLoading) {
       el.recipeGrid.hidden = true;
@@ -778,14 +736,19 @@
     if (!categories.includes(state.selectedCategory)) state.selectedCategory = 'Todas';
     if (!techniques.includes(state.selectedTechnique)) state.selectedTechnique = 'Todas';
 
-    renderFilterStrip(el.categoryFilters, categories, state.selectedCategory, (val) => {
-      state.selectedCategory = val;
-      renderCatalog();
-    });
+    // Si solo hay 1 categoría, no hace falta ruido de chips arriba
+    el.categoryFilters.hidden = categories.length <= 2;
+    if (!el.categoryFilters.hidden) {
+      renderFilterStrip(el.categoryFilters, categories, state.selectedCategory, (val) => {
+        state.selectedCategory = val;
+        renderCatalog();
+      });
+    }
 
     renderFilterStrip(el.techniqueFilters, techniques, state.selectedTechnique, (val) => {
       state.selectedTechnique = val;
       renderCatalog();
+      closeModal(el.optionsModal);
     });
 
     state.filteredRecipes = computeFilteredRecipes();
@@ -801,11 +764,12 @@
     const shown = state.filteredRecipes.length;
 
     if (total === 0) {
-      el.resultsSummary.textContent = '0 recetas disponibles';
+      el.resultsSummary.textContent = 'Sin recetas todavía';
     } else if (hasActiveFilters) {
-      el.resultsSummary.textContent = `Mostrando ${shown} de ${total} ${total === 1 ? 'receta' : 'recetas'}`;
+      const extraTech = state.selectedTechnique !== 'Todas' ? ` · Técnica: ${state.selectedTechnique}` : '';
+      el.resultsSummary.textContent = `Mostrando ${shown} de ${total}${extraTech}`;
     } else {
-      el.resultsSummary.textContent = `${total} ${total === 1 ? 'receta familiar' : 'recetas familiares'}`;
+      el.resultsSummary.textContent = total === 1 ? '1 receta guardada' : `${total} recetas guardadas`;
     }
 
     el.recipeGrid.innerHTML = '';
@@ -838,41 +802,27 @@
       const checkedCount = checks.ingredients.length + checks.steps.length;
       const totalItems = recipe.ingredientes.length + recipe.pasos.length;
 
-      const excerptText =
-        recipe.descripcion ||
-        (recipe.ingredientes.length
-          ? `Con ${recipe.ingredientes.slice(0, 3).join(', ')}.`
-          : 'Abre para ver ingredientes y preparación.');
-
       const metaParts = [];
       if (recipe.tiempo) metaParts.push(recipe.tiempo);
-      if (recipe.porciones) metaParts.push(recipe.porciones);
-      if (recipe.ingredientes.length) metaParts.push(`${recipe.ingredientes.length} ingredientes`);
+      if (recipe.rendimiento) metaParts.push(recipe.rendimiento);
+      if (!metaParts.length && recipe.ingredientes.length) {
+        metaParts.push(`${recipe.ingredientes.length} ingredientes`);
+      }
 
-      const badges = [];
-      if (String(recipe.secretos_soco || '').trim()) {
-        badges.push('<span class="mini-badge mini-badge--soco">Secretos de Soco</span>');
-      }
-      if (String(recipe.notas_clima || '').trim()) {
-        badges.push('<span class="mini-badge mini-badge--clima">Clima</span>');
-      }
-      if (checkedCount > 0 && totalItems > 0) {
-        badges.push(`<span class="mini-badge mini-badge--progress">${checkedCount}/${totalItems} en curso</span>`);
-      }
+      const progressBadge =
+        checkedCount > 0 && totalItems > 0
+          ? `<span class="recipe-card__progress">${checkedCount} de ${totalItems} listos</span>`
+          : '';
 
       card.innerHTML = `
         <div class="recipe-card__top">
-          <div class="tag-row">
-            <span class="tag tag--category">${escapeHtml(recipe.categoria)}</span>
-            <span class="tag tag--technique">${escapeHtml(recipe.tecnica)}</span>
-          </div>
+          <span class="recipe-card__category">${escapeHtml(recipe.categoria)}</span>
           <h2 class="recipe-card__title">${escapeHtml(recipe.nombre)}</h2>
-          <p class="recipe-card__excerpt">${escapeHtml(excerptText)}</p>
-          ${metaParts.length ? `<div class="recipe-card__meta">${metaParts.map(escapeHtml).join(' · ')}</div>` : ''}
+          ${metaParts.length ? `<p class="recipe-card__meta">${metaParts.map(escapeHtml).join(' · ')}</p>` : ''}
         </div>
         <div class="recipe-card__footer">
-          <div class="card-badges">${badges.join('')}</div>
-          <span class="card-arrow">Abrir →</span>
+          ${progressBadge}
+          <span class="card-arrow">Ver receta →</span>
         </div>
       `;
 
@@ -896,13 +846,13 @@
     el.emptyStateActions.innerHTML = '';
 
     if (reason === 'no-matches') {
-      el.emptyStateTitle.textContent = 'No encontramos recetas con ese filtro';
-      el.emptyStateMessage.textContent = 'Prueba buscando otro ingrediente o limpia los filtros activos.';
+      el.emptyStateTitle.textContent = 'No encontramos ese postre';
+      el.emptyStateMessage.textContent = 'Prueba con otra palabra o vuelve a ver todas las recetas.';
 
       const clearBtn = document.createElement('button');
       clearBtn.type = 'button';
-      clearBtn.className = 'btn btn--primary';
-      clearBtn.textContent = 'Limpiar filtros';
+      clearBtn.className = 'btn btn--primary btn--lg';
+      clearBtn.textContent = 'Ver todas las recetas';
       clearBtn.addEventListener('click', () => {
         resetFilters();
         renderCatalog();
@@ -912,35 +862,26 @@
     }
 
     el.emptyStateTitle.textContent = navigator.onLine
-      ? 'Tu Google Sheet aún no tiene recetas activas'
-      : 'Sin conexión y sin recetas en caché';
+      ? 'Aún no hay recetas en el recetario'
+      : 'Sin internet y sin recetas guardadas';
     el.emptyStateMessage.textContent = navigator.onLine
-      ? 'Cuando agregues recetas en tu hoja aparecerán aquí automáticamente. Mientras tanto, puedes cargar datos de prueba locales para previsualizar toda la app.'
-      : 'Conéctate una vez para sincronizar tu recetario o carga recetas de prueba locales para explorar el diseño.';
+      ? 'Cuando agregues tus recetas aparecerán aquí. Si quieres ver cómo funciona, puedes abrir unas recetas de ejemplo.'
+      : 'Conéctate una vez a internet para descargar tus recetas, o abre las recetas de ejemplo.';
 
     const demoBtn = document.createElement('button');
     demoBtn.id = 'load-demo-data-btn';
     demoBtn.type = 'button';
-    demoBtn.className = 'btn btn--primary';
-    demoBtn.textContent = 'Cargar datos de prueba locales';
+    demoBtn.className = 'btn btn--primary btn--lg';
+    demoBtn.textContent = 'Ver recetas de ejemplo';
     demoBtn.addEventListener('click', enableDemoData);
 
     const retryBtn = document.createElement('button');
     retryBtn.type = 'button';
-    retryBtn.className = 'btn btn--soft';
-    retryBtn.textContent = 'Reintentar conexión';
+    retryBtn.className = 'btn btn--soft btn--lg';
+    retryBtn.textContent = 'Volver a intentar';
     retryBtn.addEventListener('click', () => syncRecipes({ manual: true }));
 
     el.emptyStateActions.append(demoBtn, retryBtn);
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
   }
 
   function getRecipeById(id) {
@@ -1022,11 +963,8 @@
   }
 
   function renderRecipeDetail(recipe) {
+    el.recipeKicker.textContent = [recipe.categoria, recipe.tecnica].filter(Boolean).join(' · ');
     el.recipeTitle.textContent = recipe.nombre;
-    el.recipeTags.innerHTML = `
-      <span class="tag tag--category">${escapeHtml(recipe.categoria)}</span>
-      <span class="tag tag--technique">${escapeHtml(recipe.tecnica)}</span>
-    `;
 
     if (recipe.descripcion) {
       el.recipeDescription.textContent = recipe.descripcion;
@@ -1035,15 +973,12 @@
       el.recipeDescription.hidden = true;
     }
 
-    // Metadatos
     const metaEntries = [
       ['Rendimiento', recipe.rendimiento || recipe.porciones],
       ['Preparación', recipe.tiempo_prep || (!recipe.tiempo_coccion ? recipe.tiempo : '')],
-      ['Cocción', recipe.tiempo_coccion],
-      ['Temperatura / Horno', recipe.temperatura],
-      ['Molde y utensilios', recipe.molde_utensilios],
-      ['Dificultad', recipe.dificultad],
-      ['Autor / Fuente', recipe.autor]
+      ['Cocción / Horno', recipe.tiempo_coccion],
+      ['Temperatura', recipe.temperatura],
+      ['Molde y utensilios', recipe.molde_utensilios]
     ].filter(([, val]) => Boolean(val));
 
     if (metaEntries.length) {
@@ -1062,12 +997,12 @@
       el.recipeMetaStrip.hidden = true;
     }
 
-    // Foto original
+    // Botón directo para abrir la foto original
     if (recipe.foto_original_url && /^https?:\/\//i.test(recipe.foto_original_url)) {
       el.recipePhotoLink.href = recipe.foto_original_url;
-      el.recipePhotoSection.hidden = false;
+      el.recipePhotoLink.hidden = false;
     } else {
-      el.recipePhotoSection.hidden = true;
+      el.recipePhotoLink.hidden = true;
     }
 
     // Secretos de Soco y Notas de Clima
@@ -1085,12 +1020,10 @@
     if (hasSoco) renderRichNote(el.secretosSocoContent, recipe.secretos_soco);
     if (hasClima) renderRichNote(el.notasClimaContent, recipe.notas_clima);
 
-    // Checklists persistentes
     renderChecklists(recipe);
 
-    // Pie de impresión
     const today = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long' }).format(new Date());
-    el.printFooterMeta.textContent = `Recetario Familiar de Postres · Impreso el ${today}`;
+    el.printFooterMeta.textContent = `Recetario de Mamá · Impreso el ${today}`;
   }
 
   function renderChecklists(recipe) {
@@ -1098,7 +1031,6 @@
     const checkedIngredients = new Set(saved.ingredients);
     const checkedSteps = new Set(saved.steps);
 
-    // Ingredientes
     el.ingredientsList.innerHTML = '';
     if (recipe.ingredientes.length === 0) {
       el.ingredientsList.innerHTML = '<li class="check-item"><span class="check-item__text">Sin ingredientes registrados.</span></li>';
@@ -1133,10 +1065,9 @@
       });
     }
 
-    // Pasos
     el.stepsList.innerHTML = '';
     if (recipe.pasos.length === 0) {
-      el.stepsList.innerHTML = '<li class="step-item"><div style="padding:14px">Sin pasos registrados.</div></li>';
+      el.stepsList.innerHTML = '<li class="step-item"><div style="padding:16px">Sin pasos registrados.</div></li>';
     } else {
       recipe.pasos.forEach((step, index) => {
         const isChecked = checkedSteps.has(index);
@@ -1184,8 +1115,19 @@
     const validIng = saved.ingredients.filter((i) => i < recipe.ingredientes.length).length;
     const validSteps = saved.steps.filter((i) => i < recipe.pasos.length).length;
 
-    el.ingredientsProgress.textContent = `${validIng} / ${recipe.ingredientes.length} marcados`;
-    el.stepsProgress.textContent = `${validSteps} / ${recipe.pasos.length} completados`;
+    el.ingredientsProgress.textContent =
+      validIng > 0
+        ? `${validIng} de ${recipe.ingredientes.length} listos`
+        : 'Toca cada ingrediente para marcarlo';
+
+    el.stepsProgress.textContent =
+      validSteps > 0
+        ? `${validSteps} de ${recipe.pasos.length} pasos listos`
+        : 'Toca cada paso cuando lo termines';
+
+    // Solo mostrar "Desmarcar" si ya marcó al menos uno (menos ruido visual)
+    el.resetIngredientsBtn.hidden = validIng === 0;
+    el.resetStepsBtn.hidden = validSteps === 0;
   }
 
   /* ==================== MODO COCINA & WAKE LOCK API ==================== */
@@ -1209,7 +1151,7 @@
       try {
         await state.wakeLock.release();
       } catch (_) {
-        // ignorar si ya fue liberado
+        // ignorar
       }
       state.wakeLock = null;
     }
@@ -1220,22 +1162,21 @@
     document.body.classList.toggle('cooking-mode', active);
     el.cookingModeBtn.classList.toggle('is-active', active);
     el.cookingModeBtn.setAttribute('aria-pressed', String(active));
+    el.cookingModeBtnLabel.textContent = active ? 'Pantalla activa' : 'Letra grande';
     el.cookingModeBanner.hidden = !active;
 
     if (active) {
       const result = await requestWakeLock();
       if (result.acquired) {
-        el.cookingModeStatusText.textContent = 'Modo Cocina activo · Pantalla encendida y tipografía ampliada';
-        if (!silent) showToast('Modo Cocina activado: pantalla encendida.', 'ok');
-      } else if (!result.supported) {
-        el.cookingModeStatusText.textContent = 'Modo Cocina activo · Tipografía ampliada (este navegador no soporta Wake Lock)';
-        if (!silent) showToast('Modo Cocina activado con tipografía grande.');
+        el.cookingModeStatusText.textContent = 'Letra grande activada · La pantalla no se apagará';
+        if (!silent) showToast('Letra grande activada y pantalla encendida.', 'ok');
       } else {
-        el.cookingModeStatusText.textContent = 'Modo Cocina activo · Tipografía ampliada (bloqueo de pantalla no disponible)';
+        el.cookingModeStatusText.textContent = 'Letra grande activada para cocinar';
+        if (!silent) showToast('Letra grande activada.');
       }
     } else {
       await releaseWakeLock();
-      if (!silent) showToast('Modo Cocina desactivado.');
+      if (!silent) showToast('Volviste al tamaño normal.');
     }
   }
 
@@ -1245,7 +1186,7 @@
     }
   });
 
-  /* ==================== LISTA DE COMPRAS & COMPARTIR ==================== */
+  /* ==================== LISTA DE COMPRAS & WHATSAPP ==================== */
   function buildShoppingListText(recipe, mode) {
     const saved = getChecklistState(recipe.id);
     const checkedSet = new Set(saved.ingredients);
@@ -1257,11 +1198,11 @@
 
     const header =
       mode === 'missing'
-        ? `🛒 Lista de compras (faltantes) — ${recipe.nombre}`
-        : `🛒 Lista de ingredientes — ${recipe.nombre}`;
+        ? `🛒 Ingredientes que faltan — ${recipe.nombre}`
+        : `🛒 Ingredientes — ${recipe.nombre}`;
 
     if (items.length === 0) {
-      return `${header}\n\n¡Ya tienes marcados todos los ingredientes de esta receta!`;
+      return `${header}\n\n¡Ya tienes marcados todos los ingredientes!`;
     }
 
     const lines = items.map((item) => `• ${item}`).join('\n');
@@ -1284,7 +1225,7 @@
 
     if (isMissing && missingCount === 0 && recipe.ingredientes.length > 0) {
       el.shoppingHelperNote.textContent =
-        'Todos los ingredientes están marcados. Cambia a "Todos los ingredientes" si deseas compartir la lista completa.';
+        'Ya marcaste todos los ingredientes. Toca "Todos" si quieres mandar la lista completa.';
       el.shoppingHelperNote.hidden = false;
     } else if (isMissing && checkedSet.size > 0) {
       el.shoppingHelperNote.textContent = `Incluye solo los ${missingCount} ingredientes sin marcar.`;
@@ -1316,9 +1257,9 @@
         el.shoppingListText.select();
         document.execCommand('copy');
       }
-      showToast('Lista de compras copiada.', 'ok');
+      showToast('Lista copiada.', 'ok');
     } catch (_) {
-      showToast('No se pudo copiar automáticamente. Selecciona el texto manualmente.', 'error');
+      showToast('No se pudo copiar automáticamente.', 'error');
     }
   }
 
@@ -1333,7 +1274,7 @@
         });
       } catch (err) {
         if (err && err.name !== 'AbortError') {
-          showToast('No se pudo abrir el menú de compartir.', 'error');
+          showToast('No se pudo compartir.', 'error');
         }
       }
     } else {
@@ -1349,14 +1290,14 @@
   /* ==================== RESPALDO JSON & IMPRESIÓN PDF ==================== */
   function exportRecipesAsJson() {
     if (!state.recipes.length) {
-      showToast('No hay recetas cargadas para exportar.');
+      showToast('No hay recetas cargadas para respaldar.');
       return;
     }
 
     const payload = {
-      app: 'Recetario Familiar de Postres',
+      app: 'Recetario de Mamá',
       exportado_en: new Date().toISOString(),
-      fuente: state.isDemoMode ? 'datos_prueba_locales' : 'google_sheets',
+      fuente: state.isDemoMode ? 'recetas_ejemplo' : 'google_sheets',
       total_recetas: state.recipes.length,
       recetas: state.recipes
     };
@@ -1368,12 +1309,12 @@
     const dateStamp = new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `recetario-familiar-${dateStamp}.json`;
+    link.download = `recetario-de-mama-${dateStamp}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showToast('Respaldo JSON descargado.', 'ok');
+    showToast('Copia de respaldo descargada.', 'ok');
   }
 
   function printCurrentRecipe() {
@@ -1382,7 +1323,7 @@
     window.print();
   }
 
-  /* ==================== EDICIÓN POR VOZ / TEXTO CON IA ==================== */
+  /* ==================== ANOTAR CAMBIO POR VOZ O TEXTO (IA EN 2 PASOS) ==================== */
   const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   function stopVoiceDictation() {
@@ -1396,19 +1337,19 @@
     state.isRecording = false;
     el.voiceDictateBtn.classList.remove('is-recording');
     el.voiceDictateBtn.setAttribute('aria-pressed', 'false');
-    el.voiceDictateLabel.textContent = 'Dictar por voz';
+    el.voiceDictateLabel.textContent = 'Tocar para hablar';
   }
 
   function toggleVoiceDictation() {
     if (!SpeechRecognitionCtor) {
       el.voiceStatusText.textContent =
-        'Tu navegador no soporta dictado por voz (Web Speech API). Puedes escribir el cambio directamente abajo.';
+        'Este navegador no tiene dictado por voz. Escribe tu cambio en el cuadro de abajo.';
       return;
     }
 
     if (state.isRecording) {
       stopVoiceDictation();
-      el.voiceStatusText.textContent = 'Dictado detenido. Puedes editar el texto antes de analizar.';
+      el.voiceStatusText.textContent = 'Listo. Puedes revisar o corregir el texto antes de continuar.';
       return;
     }
 
@@ -1423,8 +1364,8 @@
       state.isRecording = true;
       el.voiceDictateBtn.classList.add('is-recording');
       el.voiceDictateBtn.setAttribute('aria-pressed', 'true');
-      el.voiceDictateLabel.textContent = 'Detener dictado';
-      el.voiceStatusText.textContent = 'Escuchando en español... habla con naturalidad.';
+      el.voiceDictateLabel.textContent = 'Terminar de hablar';
+      el.voiceStatusText.textContent = 'Te estoy escuchando... habla con tranquilidad.';
     };
 
     recognition.onresult = (event) => {
@@ -1448,19 +1389,19 @@
       if (interimChunk.trim()) {
         el.voiceStatusText.textContent = `Escuchando: "${interimChunk.trim()}"`;
       } else if (state.isRecording) {
-        el.voiceStatusText.textContent = 'Escuchando en español... toca para detener.';
+        el.voiceStatusText.textContent = 'Te estoy escuchando... toca el botón al terminar.';
       }
     };
 
     recognition.onerror = (event) => {
       stopVoiceDictation();
       const errorMap = {
-        'not-allowed': 'Permiso de micrófono denegado. Revisa los permisos del navegador o escribe tu cambio.',
-        'no-speech': 'No se detectó voz. Intenta acercarte un poco al micrófono.',
-        network: 'El dictado requiere conexión a internet en este navegador.'
+        'not-allowed': 'No hay permiso para usar el micrófono. Puedes escribir tu nota abajo.',
+        'no-speech': 'No se escuchó voz. Intenta hablar un poco más cerca del celular.',
+        network: 'El dictado por voz necesita conexión a internet.'
       };
       el.voiceStatusText.textContent =
-        errorMap[event.error] || 'No se pudo continuar con el dictado. Puedes escribir tu nota abajo.';
+        errorMap[event.error] || 'No se pudo continuar escuchando. Puedes escribir abajo.';
     };
 
     recognition.onend = () => {
@@ -1472,7 +1413,7 @@
       recognition.start();
     } catch (_) {
       stopVoiceDictation();
-      el.voiceStatusText.textContent = 'No se pudo iniciar el micrófono.';
+      el.voiceStatusText.textContent = 'No se pudo activar el micrófono.';
     }
   }
 
@@ -1492,11 +1433,11 @@
     if (!SpeechRecognitionCtor) {
       el.voiceDictateBtn.disabled = true;
       el.voiceStatusText.textContent =
-        'Dictado por voz no disponible en este navegador. Escribe tu instrucción en el cuadro de texto.';
+        'Este navegador no permite hablar. Puedes escribir tu cambio abajo.';
     } else {
       el.voiceDictateBtn.disabled = false;
       el.voiceStatusText.textContent =
-        'Presiona el micrófono para dictar en español o escribe abajo tus cambios.';
+        'Habla normal o escribe abajo lo que quieres ajustar.';
     }
 
     openModal(el.aiEditModal);
@@ -1519,7 +1460,7 @@
     if (items.length === 0) {
       const li = document.createElement('li');
       li.className = 'change-item';
-      li.textContent = 'No se listaron cambios individuales, revisa el resumen superior.';
+      li.textContent = 'Revisa el resumen de arriba para confirmar si estás de acuerdo.';
       el.aiChangesList.appendChild(li);
       return;
     }
@@ -1577,13 +1518,13 @@
     const textoDictado = el.aiDictationInput.value.trim();
 
     if (!textoDictado) {
-      el.aiInputError.textContent = 'Dicta o escribe primero qué cambio quieres proponer.';
+      el.aiInputError.textContent = 'Primero dicta o escribe qué cambio quieres hacer.';
       el.aiInputError.hidden = false;
       return;
     }
 
     if (!navigator.onLine) {
-      el.aiInputError.textContent = 'Necesitas conexión a internet para consultar la propuesta con IA.';
+      el.aiInputError.textContent = 'Necesitas internet para revisar y guardar este cambio.';
       el.aiInputError.hidden = false;
       return;
     }
@@ -1591,7 +1532,7 @@
     el.aiInputError.hidden = true;
     el.proposeEditBtn.disabled = true;
     const originalLabel = el.proposeEditBtn.textContent;
-    el.proposeEditBtn.textContent = 'Analizando...';
+    el.proposeEditBtn.textContent = 'Revisando...';
 
     try {
       const response = await postToAppsScript({
@@ -1605,7 +1546,7 @@
         payload.resumen_cambio_ia ||
         response.resumen_cambio_ia ||
         payload.resumen ||
-        'La IA generó una propuesta de actualización para esta receta.';
+        'Aquí está la propuesta de cambio para esta receta.';
       const cambios =
         payload.cambios_detectados ??
         response.cambios_detectados ??
@@ -1658,7 +1599,7 @@
       el.aiStepInput.hidden = true;
       el.aiStepReview.hidden = false;
     } catch (error) {
-      el.aiInputError.textContent = `No se pudo obtener la propuesta: ${error.message}`;
+      el.aiInputError.textContent = `No se pudo preparar el cambio: ${error.message}`;
       el.aiInputError.hidden = false;
     } finally {
       el.proposeEditBtn.disabled = false;
@@ -1670,7 +1611,7 @@
     if (!state.aiProposal) return;
 
     if (!navigator.onLine) {
-      el.aiReviewError.textContent = 'Sin conexión a internet. No se puede guardar en el Sheet ahora.';
+      el.aiReviewError.textContent = 'Sin internet ahora. Intenta guardar cuando vuelva la conexión.';
       el.aiReviewError.hidden = false;
       return;
     }
@@ -1712,7 +1653,6 @@
         saveResponse.receta || saveResponse.data?.receta || recetaPropuesta;
       const updatedNormalized = normalizeRecipe({ ...recetaOriginal, ...returnedRecipe });
 
-      // Actualizar receta en memoria y caché local
       const idx = state.recipes.findIndex((r) => r.id === recetaOriginal.id);
       if (idx !== -1) {
         state.recipes[idx] = updatedNormalized;
@@ -1728,9 +1668,9 @@
       renderRecipeDetail(updatedNormalized);
       closeModal(el.aiEditModal);
       state.aiProposal = null;
-      showToast('Cambios confirmados y guardados en Google Sheets.', 'ok');
+      showToast('¡Listo! Cambio guardado en tu recetario.', 'ok');
     } catch (error) {
-      el.aiReviewError.textContent = `No se pudo guardar en el Sheet: ${error.message}`;
+      el.aiReviewError.textContent = `No se pudo guardar: ${error.message}`;
       el.aiReviewError.hidden = false;
     } finally {
       el.confirmSaveBtn.disabled = false;
@@ -1765,9 +1705,9 @@
           cambios_detectados: proposal.cambios_detectados
         });
       }
-      showToast('Propuesta descartada y nota registrada.');
+      showToast('No se guardó ningún cambio en la receta.');
     } catch (_) {
-      showToast('Propuesta descartada localmente.');
+      showToast('Cambio descartado.');
     } finally {
       el.discardProposalBtn.disabled = false;
       el.confirmSaveBtn.disabled = false;
@@ -1788,7 +1728,8 @@
       stopVoiceDictation();
     }
     modalEl.hidden = true;
-    const anyOpen = !el.shoppingModal.hidden || !el.aiEditModal.hidden;
+    const anyOpen =
+      !el.optionsModal.hidden || !el.shoppingModal.hidden || !el.aiEditModal.hidden;
     if (!anyOpen) {
       document.body.style.overflow = '';
     }
@@ -1818,7 +1759,7 @@
           });
         });
       } catch (_) {
-        // Silencioso si se abre desde file:// en lugar de HTTP/HTTPS
+        // Silencioso en file://
       }
     });
 
@@ -1844,7 +1785,7 @@
       state.deferredInstallPrompt = null;
       el.installPwaBtn.hidden = true;
       if (choice && choice.outcome === 'accepted') {
-        showToast('¡Recetario instalado en tu dispositivo!', 'ok');
+        showToast('¡Recetario instalado en tu celular!', 'ok');
       }
     });
 
@@ -1876,9 +1817,31 @@
       renderCatalog();
     });
 
-    // Acciones cabecera catálogo
-    el.refreshBtn.addEventListener('click', () => syncRecipes({ manual: true, exitDemo: state.isDemoMode }));
-    el.exportJsonBtn.addEventListener('click', exportRecipesAsJson);
+    // Menú discreto Opciones
+    el.openOptionsBtn.addEventListener('click', () => {
+      updateFriendlyStatus();
+      openModal(el.optionsModal);
+    });
+
+    el.refreshBtn.addEventListener('click', async () => {
+      await syncRecipes({ manual: true, exitDemo: state.isDemoMode });
+      closeModal(el.optionsModal);
+    });
+
+    el.exportJsonBtn.addEventListener('click', () => {
+      exportRecipesAsJson();
+      closeModal(el.optionsModal);
+    });
+
+    el.optionsDemoBtn.addEventListener('click', () => {
+      closeModal(el.optionsModal);
+      if (state.isDemoMode) {
+        syncRecipes({ manual: true, exitDemo: true });
+      } else {
+        enableDemoData();
+      }
+    });
+
     el.demoRetrySyncBtn.addEventListener('click', () => syncRecipes({ manual: true, exitDemo: true }));
     el.demoExitBtn.addEventListener('click', exitDemoData);
 
@@ -1896,11 +1859,8 @@
     el.exitCookingModeBtn.addEventListener('click', () => setCookingMode(false));
 
     el.openShoppingBtn.addEventListener('click', openShoppingModal);
-    el.inlineShoppingBtn.addEventListener('click', openShoppingModal);
     el.printRecipeBtn.addEventListener('click', printCurrentRecipe);
-    el.bottomPrintBtn.addEventListener('click', printCurrentRecipe);
     el.openAiEditBtn.addEventListener('click', openAiEditModal);
-    el.bottomAiEditBtn.addEventListener('click', openAiEditModal);
 
     // Reinicio de checklists
     el.resetIngredientsBtn.addEventListener('click', () => {
@@ -1920,7 +1880,7 @@
       current.steps = [];
       saveChecklistState(recipe.id, current);
       renderChecklists(recipe);
-      showToast('Pasos reiniciados.');
+      showToast('Pasos desmarcados.');
     });
 
     // Modal lista de compras
@@ -1940,7 +1900,7 @@
       openWhatsAppWithText(el.shoppingListText.value);
     });
 
-    // Modal edición con IA
+    // Modal anotar cambio
     el.voiceDictateBtn.addEventListener('click', toggleVoiceDictation);
     el.clearDictationBtn.addEventListener('click', () => {
       stopVoiceDictation();
@@ -1957,7 +1917,7 @@
     el.confirmSaveBtn.addEventListener('click', handleConfirmSaveProposal);
     el.discardProposalBtn.addEventListener('click', handleDiscardProposal);
 
-    // Cierre de modales (botón, fondo, tecla Escape)
+    // Cierre de modales
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const target = document.getElementById(btn.dataset.closeModal);
@@ -1965,7 +1925,7 @@
       });
     });
 
-    [el.shoppingModal, el.aiEditModal].forEach((backdrop) => {
+    [el.optionsModal, el.shoppingModal, el.aiEditModal].forEach((backdrop) => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) closeModal(backdrop);
       });
@@ -1975,23 +1935,23 @@
       if (e.key === 'Escape') {
         if (!el.aiEditModal.hidden) closeModal(el.aiEditModal);
         else if (!el.shoppingModal.hidden) closeModal(el.shoppingModal);
+        else if (!el.optionsModal.hidden) closeModal(el.optionsModal);
       }
     });
 
     // Conectividad
     window.addEventListener('online', () => {
       state.isOffline = false;
-      showToast('Conexión restablecida. Actualizando recetario...');
+      updateFriendlyStatus();
       syncRecipes();
     });
 
     window.addEventListener('offline', () => {
       state.isOffline = true;
-      updateSyncPill('offline', state.recipes.length ? 'Sin conexión · Caché' : 'Sin conexión');
-      showToast('Sin conexión. Puedes seguir leyendo las recetas guardadas.');
+      updateFriendlyStatus();
+      showToast('Sin internet. Puedes seguir leyendo tus recetas guardadas.');
     });
 
-    // Historial / botón Atrás del celular
     window.addEventListener('popstate', () => {
       syncRouteFromHash();
     });
@@ -2016,7 +1976,6 @@
     registerServiceWorker();
     setupInstallPrompt();
 
-    // 1. Carga inmediata desde caché local para experiencia instantánea y offline real
     const cached = readCachedRecipes();
     const demoFlag = localStorage.getItem(CONFIG.STORAGE_KEYS.DEMO_MODE) === '1';
 
@@ -2024,21 +1983,20 @@
       state.recipes = cached.recipes;
       state.cacheUpdatedAt = cached.updatedAt;
       state.isLoading = false;
-      updateSyncPill(navigator.onLine ? 'syncing' : 'offline', navigator.onLine ? 'Actualizando...' : 'Sin conexión · Caché');
+      updateFriendlyStatus();
       renderCatalog();
       syncRouteFromHash();
     } else if (demoFlag) {
       state.isDemoMode = true;
       state.recipes = DEMO_RECIPES.map((r, i) => normalizeRecipe(r, i));
       state.isLoading = false;
-      updateSyncPill('syncing', 'Datos de prueba');
+      updateFriendlyStatus();
       renderCatalog();
       syncRouteFromHash();
     } else {
       renderCatalog();
     }
 
-    // 2. Sincronización en segundo plano con Apps Script
     syncRecipes();
   }
 

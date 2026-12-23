@@ -1,14 +1,14 @@
 {
-  "name": "Recetario Familiar de Postres",
+  "name": "Recetario de Mamá",
   "short_name": "Recetario",
-  "description": "Recetario digital familiar de postres con lectura sin conexión, modo cocina, lista de compras y edición asistida por voz.",
+  "description": "Recetario digital familiar de postres, diseñado para leer fácil en la cocina incluso sin internet.",
   "lang": "es-MX",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#FBF7F2",
+  "background_color": "#FAF5EE",
   "theme_color": "#9C412B",
   "categories": ["food", "lifestyle", "utilities"],
   "icons": [

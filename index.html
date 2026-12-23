@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Recetario Familiar — Postres de casa</title>
-  <meta name="description" content="Recetario digital familiar de postres con lectura sin conexión, modo cocina, listas de compras y edición asistida por voz." />
+  <title>Recetario de Mamá — Postres hechos en casa</title>
+  <meta name="description" content="Recetario digital familiar de postres, diseñado para leer fácil en la cocina incluso sin internet." />
   <meta name="theme-color" content="#9C412B" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -22,116 +22,88 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <!-- ==================== VISTA CATÁLOGO ==================== -->
+  <!-- ==================== VISTA INICIO (CATÁLOGO) ==================== -->
   <div id="catalog-view" class="app-view">
     <header class="app-header">
       <div class="container header-inner">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">
-            <img src="./icons/icon.svg" alt="" width="38" height="38" />
+            <img src="./icons/icon.svg" alt="" width="42" height="42" />
           </div>
           <div class="brand-copy">
-            <h1>Recetario Familiar</h1>
-            <p class="brand-subtitle">Postres de casa</p>
+            <h1>Recetario de Mamá</h1>
+            <p id="header-subtitle" class="brand-subtitle">Postres hechos en casa</p>
           </div>
         </div>
 
         <div class="header-actions">
-          <span id="sync-status-pill" class="status-pill status-pill--syncing" role="status" aria-live="polite">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="sync-status-text">Cargando...</span>
-          </span>
-
-          <button id="install-pwa-btn" class="btn btn--soft btn--sm" type="button" hidden title="Instalar aplicación en tu celular">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12" />
-              <path d="m7 10 5 5 5-5" />
-              <path d="M5 20h14" />
-            </svg>
+          <button id="install-pwa-btn" class="btn btn--primary btn--sm" type="button" hidden>
             <span>Instalar</span>
           </button>
 
-          <button id="refresh-btn" class="icon-btn" type="button" aria-label="Actualizar recetas desde Google Sheets" title="Actualizar recetas">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-              <path d="M16 16h5v5" />
+          <button id="open-options-btn" class="btn btn--soft btn--sm" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="1" />
+              <circle cx="19" cy="12" r="1" />
+              <circle cx="5" cy="12" r="1" />
             </svg>
-          </button>
-
-          <button id="export-json-btn" class="icon-btn" type="button" aria-label="Exportar todo el recetario en JSON" title="Respaldar recetario en JSON">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
+            <span>Opciones</span>
           </button>
         </div>
       </div>
     </header>
 
     <main class="container catalog-main">
-      <!-- Banner de vista previa de datos locales -->
+      <!-- Banner de vista previa con recetas de prueba -->
       <aside id="demo-banner" class="notice-banner notice-banner--amber" hidden>
         <div class="notice-banner__body">
-          <strong>Vista previa con datos de prueba locales</strong>
-          <p>Estas recetas no están en tu Google Sheet. Puedes explorar todas las funciones o reconectar cuando tu hoja tenga registros.</p>
+          <strong>Recetas de ejemplo</strong>
+          <p>Estas son recetas de muestra. Cuando quieras volver a las tuyas, toca "Ver mis recetas".</p>
         </div>
         <div class="notice-banner__actions">
-          <button id="demo-retry-sync-btn" class="btn btn--primary btn--sm" type="button">Sincronizar Sheet</button>
-          <button id="demo-exit-btn" class="btn btn--ghost btn--sm" type="button">Ocultar prueba</button>
+          <button id="demo-retry-sync-btn" class="btn btn--primary btn--sm" type="button">Ver mis recetas</button>
+          <button id="demo-exit-btn" class="btn btn--soft btn--sm" type="button">Ocultar ejemplo</button>
         </div>
       </aside>
 
-      <!-- Banner de nueva versión del Service Worker -->
+      <!-- Banner de actualización lista -->
       <aside id="sw-update-banner" class="notice-banner notice-banner--sage" hidden>
         <div class="notice-banner__body">
-          <strong>Hay una actualización disponible</strong>
-          <p>Recarga para usar la versión más reciente del recetario.</p>
+          <strong>Hay una mejora disponible</strong>
+          <p>Toca actualizar para ver la versión más reciente del recetario.</p>
         </div>
         <div class="notice-banner__actions">
           <button id="sw-reload-btn" class="btn btn--primary btn--sm" type="button">Actualizar</button>
         </div>
       </aside>
 
-      <!-- Buscador y filtros -->
-      <section class="catalog-controls" aria-label="Búsqueda y filtros del recetario">
+      <!-- Buscador grande y categorías simples -->
+      <section class="catalog-controls" aria-label="Buscar en el recetario">
         <div class="search-field">
-          <svg class="search-field__icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="search-field__icon" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
           <input
             id="search-input"
             type="search"
-            placeholder="Buscar por postre, ingrediente o secreto..."
+            placeholder="¿Qué postre buscas? (nombre o ingrediente)"
             autocomplete="off"
             aria-label="Buscar receta por nombre o ingrediente"
           />
-          <button id="clear-search-btn" class="search-field__clear" type="button" aria-label="Limpiar búsqueda" hidden>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="clear-search-btn" class="search-field__clear" type="button" aria-label="Borrar búsqueda" hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 6 6 18" />
               <path d="m6 6 12 12" />
             </svg>
           </button>
         </div>
 
-        <div class="filter-groups">
-          <div class="filter-row">
-            <span class="filter-label">Categoría</span>
-            <div id="category-filters" class="chip-strip" role="group" aria-label="Filtrar por categoría"></div>
-          </div>
+        <div id="category-filters" class="chip-strip chip-strip--primary" role="group" aria-label="Filtrar por tipo de postre"></div>
 
-          <div class="filter-row">
-            <span class="filter-label">Técnica</span>
-            <div id="technique-filters" class="chip-strip" role="group" aria-label="Filtrar por técnica"></div>
-          </div>
-        </div>
-
-        <div class="results-bar">
-          <p id="results-summary" class="results-summary">Preparando recetario...</p>
-          <button id="reset-filters-btn" class="text-btn" type="button" hidden>Limpiar filtros</button>
+        <div id="active-filter-bar" class="results-bar">
+          <p id="results-summary" class="results-summary">Cargando recetas...</p>
+          <button id="reset-filters-btn" class="text-btn" type="button" hidden>Ver todas</button>
         </div>
       </section>
 
@@ -142,25 +114,25 @@
         <div class="skeleton-card"></div>
       </section>
 
-      <!-- Estado vacío (hoja vacía, sin caché o sin coincidencias) -->
+      <!-- Estado vacío -->
       <section id="empty-state" class="empty-state" hidden>
         <div class="empty-state__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
             <path d="M9 8h6" />
             <path d="M9 12h4" />
           </svg>
         </div>
-        <h2 id="empty-state-title">Tu recetario está listo para estrenarse</h2>
-        <p id="empty-state-message">Aún no hay recetas activas en tu hoja de cálculo.</p>
+        <h2 id="empty-state-title">Tu recetario está listo</h2>
+        <p id="empty-state-message">Todavía no hay recetas cargadas.</p>
         <div id="empty-state-actions" class="empty-state__actions"></div>
       </section>
 
-      <!-- Catálogo de recetas -->
+      <!-- Lista de recetas -->
       <section id="recipe-grid" class="recipe-grid" aria-label="Lista de recetas"></section>
 
       <footer class="catalog-footer">
-        <p id="cache-timestamp-text">Lectura sin conexión habilitada.</p>
+        <p id="cache-timestamp-text">Tus recetas se guardan en el celular para leerlas sin internet.</p>
       </footer>
     </main>
   </div>
@@ -169,54 +141,27 @@
   <div id="recipe-view" class="app-view" hidden>
     <header class="recipe-topbar">
       <div class="container recipe-topbar__inner">
-        <button id="back-to-catalog-btn" class="btn btn--ghost btn--sm back-btn" type="button">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="back-to-catalog-btn" class="btn btn--soft back-btn" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m15 18-6-6 6-6" />
           </svg>
-          <span>Recetario</span>
+          <span>Volver</span>
         </button>
 
-        <div class="recipe-topbar__actions">
-          <button id="cooking-mode-btn" class="btn btn--soft btn--sm" type="button" aria-pressed="false" title="Activar Modo Cocina (pantalla encendida y letra grande)">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2v4" />
-              <path d="m4.93 4.93 2.83 2.83" />
-              <path d="M2 12h4" />
-              <path d="m4.93 19.07 2.83-2.83" />
-              <path d="M12 18v4" />
-              <path d="m16.24 16.24 2.83 2.83" />
-              <path d="M18 12h4" />
-              <path d="m16.24 7.76 2.83-2.83" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-            <span class="btn-label">Modo Cocina</span>
-          </button>
-
-          <button id="open-shopping-btn" class="icon-btn" type="button" aria-label="Lista de compras y compartir" title="Lista de compras">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-              <path d="M3 6h18" />
-              <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-          </button>
-
-          <button id="print-recipe-btn" class="icon-btn" type="button" aria-label="Imprimir o guardar receta como PDF" title="Guardar como PDF / Imprimir">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9" />
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-              <rect width="12" height="8" x="6" y="14" />
-            </svg>
-          </button>
-
-          <button id="open-ai-edit-btn" class="btn btn--primary btn--sm" type="button" title="Proponer edición por voz o texto con IA">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" x2="12" y1="19" y2="22" />
-            </svg>
-            <span class="btn-label">Editar IA</span>
-          </button>
-        </div>
+        <button id="cooking-mode-btn" class="btn btn--soft cooking-toggle-btn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v3" />
+            <path d="m4.93 4.93 2.12 2.12" />
+            <path d="M2 12h3" />
+            <path d="m4.93 19.07 2.12-2.12" />
+            <path d="M12 19v3" />
+            <path d="m16.95 16.95 2.12 2.12" />
+            <path d="M19 12h3" />
+            <path d="m16.95 7.05 2.12-2.12" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+          <span id="cooking-mode-btn-label">Letra grande</span>
+        </button>
       </div>
     </header>
 
@@ -224,52 +169,51 @@
       <div class="container cooking-banner__inner">
         <div class="cooking-banner__status">
           <span class="cooking-dot" aria-hidden="true"></span>
-          <span id="cooking-mode-status-text">Modo Cocina activo · Pantalla encendida y tipografía ampliada</span>
+          <span id="cooking-mode-status-text">Modo Cocina activo · La pantalla no se apagará</span>
         </div>
-        <button id="exit-cooking-mode-btn" class="text-btn text-btn--light" type="button">Salir</button>
+        <button id="exit-cooking-mode-btn" class="text-btn text-btn--light" type="button">Apagar modo</button>
       </div>
     </div>
 
     <main class="container recipe-main">
       <article id="recipe-article" class="recipe-article">
         <header class="recipe-hero">
-          <div class="print-brand-header" aria-hidden="true">Recetario Familiar · Postres de casa</div>
+          <div class="print-brand-header" aria-hidden="true">Recetario de Mamá · Postres hechos en casa</div>
 
-          <div id="recipe-tags" class="tag-row"></div>
+          <p id="recipe-kicker" class="recipe-kicker"></p>
           <h2 id="recipe-title" class="recipe-title"></h2>
           <p id="recipe-description" class="recipe-description" hidden></p>
 
           <dl id="recipe-meta-strip" class="meta-strip" hidden></dl>
 
-          <div id="recipe-photo-section" class="original-photo-bar" hidden>
-            <div class="original-photo-bar__info">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Acciones cotidianas claras (con texto completo, cero íconos misteriosos) -->
+          <div class="recipe-primary-actions">
+            <a id="recipe-photo-link" class="btn btn--soft btn--lg" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
                 <circle cx="9" cy="9" r="2" />
                 <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
               </svg>
-              <div>
-                <span class="original-photo-bar__title">Foto original del recetario</span>
-                <span class="original-photo-bar__sub">Consulta el manuscrito o imagen original de referencia</span>
-              </div>
-            </div>
-            <a id="recipe-photo-link" class="btn btn--soft btn--sm" href="#" target="_blank" rel="noopener noreferrer">
-              <span>Ver foto</span>
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
+              <span>Ver foto original</span>
             </a>
+
+            <button id="open-shopping-btn" class="btn btn--soft btn--lg" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              <span>Lista de compras</span>
+            </button>
           </div>
         </header>
 
         <!-- Secciones destacadas: Secretos de Soco y Notas de Clima -->
-        <section id="family-notes-section" class="family-notes-grid" hidden aria-label="Notas especiales de la receta">
+        <section id="family-notes-section" class="family-notes-grid" hidden aria-label="Consejos y notas de la receta">
           <aside id="secretos-soco-card" class="callout-card callout-card--soco" hidden>
             <div class="callout-card__header">
               <span class="callout-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                   <path d="M19 3v4" />
                   <path d="M21 5h-4" />
@@ -283,7 +227,7 @@
           <aside id="notas-clima-card" class="callout-card callout-card--clima" hidden>
             <div class="callout-card__header">
               <span class="callout-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z" />
                 </svg>
               </span>
@@ -293,18 +237,15 @@
           </aside>
         </section>
 
-        <!-- Ingredientes y Pasos -->
+        <!-- Ingredientes y Preparación -->
         <div class="recipe-body-layout">
           <section id="ingredients-section" class="recipe-panel" aria-labelledby="ingredients-heading">
             <div class="panel-header">
               <div>
                 <h3 id="ingredients-heading">Ingredientes</h3>
-                <p id="ingredients-progress" class="panel-progress">0 / 0 marcados</p>
+                <p id="ingredients-progress" class="panel-progress">Toca cada ingrediente para marcarlo</p>
               </div>
-              <div class="panel-header__actions">
-                <button id="inline-shopping-btn" class="text-btn" type="button">Lista de compras</button>
-                <button id="reset-ingredients-btn" class="text-btn text-btn--muted" type="button">Reiniciar</button>
-              </div>
+              <button id="reset-ingredients-btn" class="text-btn text-btn--muted" type="button" hidden>Desmarcar</button>
             </div>
             <ul id="ingredients-list" class="checklist"></ul>
           </section>
@@ -312,34 +253,95 @@
           <section id="steps-section" class="recipe-panel" aria-labelledby="steps-heading">
             <div class="panel-header">
               <div>
-                <h3 id="steps-heading">Preparación</h3>
-                <p id="steps-progress" class="panel-progress">0 / 0 completados</p>
+                <h3 id="steps-heading">Preparación paso a paso</h3>
+                <p id="steps-progress" class="panel-progress">Toca cada paso cuando lo termines</p>
               </div>
-              <div class="panel-header__actions">
-                <button id="reset-steps-btn" class="text-btn text-btn--muted" type="button">Reiniciar</button>
-              </div>
+              <button id="reset-steps-btn" class="text-btn text-btn--muted" type="button" hidden>Desmarcar</button>
             </div>
             <ol id="steps-list" class="step-list"></ol>
           </section>
         </div>
 
-        <!-- Pie de receta / CTA de dictado -->
-        <section class="recipe-bottom-cta" aria-label="Acciones rápidas de la receta">
+        <!-- Zona inferior tranquila: dictar cambio e imprimir PDF -->
+        <section class="recipe-bottom-cta" aria-label="Anotar cambios o imprimir">
           <div class="recipe-bottom-cta__copy">
-            <h3>¿Hiciste algún ajuste en la cocina?</h3>
-            <p>Dicta o escribe una nota para que la IA proponga la actualización sin sobreescribir nada hasta que confirmes.</p>
+            <h3>¿Quieres anotar un cambio o consejo?</h3>
+            <p>Puedes dictarlo con tu voz o escribirlo. Primero te mostraremos cómo queda antes de guardarlo.</p>
           </div>
           <div class="recipe-bottom-cta__actions">
-            <button id="bottom-ai-edit-btn" class="btn btn--primary" type="button">Dictar o escribir cambio</button>
-            <button id="bottom-print-btn" class="btn btn--soft" type="button">Guardar PDF</button>
+            <button id="open-ai-edit-btn" class="btn btn--primary btn--lg" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+              <span>Dictar o escribir un cambio</span>
+            </button>
+
+            <button id="print-recipe-btn" class="btn btn--soft btn--lg" type="button">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9" />
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                <rect width="12" height="8" x="6" y="14" />
+              </svg>
+              <span>Imprimir o guardar PDF</span>
+            </button>
           </div>
         </section>
 
         <footer class="print-footer">
-          <span id="print-footer-meta">Recetario Familiar de Postres</span>
+          <span id="print-footer-meta">Recetario de Mamá</span>
         </footer>
       </article>
     </main>
+  </div>
+
+  <!-- ==================== MODAL: OPCIONES (MENÚ DISCRETO) ==================== -->
+  <div id="options-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="options-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="options-modal-title">Opciones del recetario</h2>
+          <p id="options-sync-info" class="modal-subtitle">Comprobando estado...</p>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" data-close-modal="options-modal">Cerrar</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="options-block">
+          <h3 class="options-heading">Filtrar por técnica</h3>
+          <div id="technique-filters" class="chip-strip chip-strip--wrap" role="group" aria-label="Filtrar por técnica"></div>
+        </div>
+
+        <div class="options-block">
+          <h3 class="options-heading">Recetas y respaldo</h3>
+          <div class="options-actions-list">
+            <button id="refresh-btn" class="btn btn--soft btn--lg btn--full" type="button">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span>Buscar recetas nuevas ahora</span>
+            </button>
+
+            <button id="export-json-btn" class="btn btn--soft btn--lg btn--full" type="button">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Descargar copia de respaldo (JSON)</span>
+            </button>
+
+            <button id="options-demo-btn" class="btn btn--ghost btn--lg btn--full" type="button">
+              <span>Ver recetas de ejemplo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL: LISTA DE COMPRAS ==================== -->
@@ -350,71 +352,52 @@
           <h2 id="shopping-modal-title">Lista de compras</h2>
           <p id="shopping-modal-subtitle" class="modal-subtitle"></p>
         </div>
-        <button class="icon-btn modal-close-btn" type="button" data-close-modal="shopping-modal" aria-label="Cerrar lista de compras">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
+        <button class="btn btn--ghost btn--sm" type="button" data-close-modal="shopping-modal">Cerrar</button>
       </div>
 
       <div class="modal-body">
-        <div class="segmented-control" role="tablist" aria-label="Tipo de lista de ingredientes">
+        <div class="segmented-control" role="tablist" aria-label="Elegir ingredientes">
           <button id="shopping-mode-missing" class="segmented-btn is-active" type="button" role="tab" aria-selected="true">
-            Faltantes (sin marcar)
+            Solo lo que falta
           </button>
           <button id="shopping-mode-all" class="segmented-btn" type="button" role="tab" aria-selected="false">
-            Todos los ingredientes
+            Todos
           </button>
         </div>
 
         <p id="shopping-helper-note" class="helper-note" hidden></p>
 
         <label class="sr-only" for="shopping-list-text">Texto de la lista de compras</label>
-        <textarea id="shopping-list-text" class="code-textarea" rows="9" readonly></textarea>
+        <textarea id="shopping-list-text" class="code-textarea" rows="8" readonly></textarea>
       </div>
 
-      <div class="modal-footer modal-footer--wrap">
-        <button id="copy-shopping-btn" class="btn btn--soft" type="button">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </svg>
-          <span>Copiar</span>
+      <div class="modal-footer modal-footer--column">
+        <button id="whatsapp-shopping-btn" class="btn btn--primary btn--lg btn--full" type="button">
+          <span>Mandar por WhatsApp</span>
         </button>
 
-        <button id="share-shopping-btn" class="btn btn--soft" type="button">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="18" cy="5" r="3" />
-            <circle cx="6" cy="12" r="3" />
-            <circle cx="18" cy="19" r="3" />
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-          </svg>
-          <span>Compartir</span>
-        </button>
+        <div class="modal-footer__row">
+          <button id="copy-shopping-btn" class="btn btn--soft btn--lg" type="button">
+            <span>Copiar texto</span>
+          </button>
 
-        <button id="whatsapp-shopping-btn" class="btn btn--primary" type="button">
-          <span>Enviar por WhatsApp</span>
-        </button>
+          <button id="share-shopping-btn" class="btn btn--soft btn--lg" type="button">
+            <span>Compartir</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: EDICIÓN POR VOZ / TEXTO CON IA ==================== -->
+  <!-- ==================== MODAL: ANOTAR UN CAMBIO (VOZ O TEXTO) ==================== -->
   <div id="ai-edit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title" hidden>
     <div class="modal-sheet modal-sheet--wide">
       <div class="modal-header">
         <div>
-          <h2 id="ai-modal-title">Editar receta con IA</h2>
+          <h2 id="ai-modal-title">Anotar un cambio</h2>
           <p id="ai-modal-subtitle" class="modal-subtitle"></p>
         </div>
-        <button class="icon-btn modal-close-btn" type="button" data-close-modal="ai-edit-modal" aria-label="Cerrar editor con IA">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
+        <button class="btn btn--ghost btn--sm" type="button" data-close-modal="ai-edit-modal">Cerrar</button>
       </div>
 
       <!-- Paso 1: Dictado o texto -->
@@ -422,68 +405,68 @@
         <div class="voice-box">
           <button id="voice-dictate-btn" class="voice-btn" type="button" aria-pressed="false">
             <span class="voice-btn__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
                 <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
                 <line x1="12" x2="12" y1="19" y2="22" />
               </svg>
             </span>
-            <span id="voice-dictate-label">Dictar por voz</span>
+            <span id="voice-dictate-label">Tocar para hablar</span>
           </button>
-          <p id="voice-status-text" class="voice-status">Presiona el micrófono para dictar en español o escribe abajo tus cambios.</p>
+          <p id="voice-status-text" class="voice-status">Habla normal o escribe abajo lo que quieres ajustar.</p>
         </div>
 
-        <label class="field-label" for="ai-dictation-input">¿Qué te gustaría cambiar o anotar en esta receta?</label>
+        <label class="field-label" for="ai-dictation-input">Tu nota o cambio:</label>
         <textarea
           id="ai-dictation-input"
           class="text-input-area"
-          rows="5"
-          placeholder="Ejemplo: En día muy húmedo agregar 1 cucharada extra de harina, bajar el horno a 175 °C y agregar en los secretos de Soco que se desmolda tibio."
+          rows="4"
+          placeholder="Ejemplo: En día húmedo hornear 3 minutos más, o bajar la temperatura a 190 °C."
         ></textarea>
 
         <p id="ai-input-error" class="inline-error" role="alert" hidden></p>
 
         <p class="safety-note">
-          Primero revisarás el resumen y los cambios detectados. Nada se guardará en tu Google Sheet hasta que presiones <strong>Confirmar y guardar</strong>.
+          Tranquila: nada se cambia todavía. Primero te mostraremos cómo queda y solo se guarda si presionas <strong>Confirmar y guardar</strong>.
         </p>
 
         <div class="modal-footer modal-footer--inline">
-          <button id="clear-dictation-btn" class="btn btn--ghost" type="button">Limpiar texto</button>
-          <button id="propose-edit-btn" class="btn btn--primary" type="button">Analizar y proponer cambios</button>
+          <button id="clear-dictation-btn" class="btn btn--ghost" type="button">Borrar texto</button>
+          <button id="propose-edit-btn" class="btn btn--primary btn--lg" type="button">Revisar cambio</button>
         </div>
       </div>
 
       <!-- Paso 2: Revisión y confirmación -->
       <div id="ai-step-review" class="modal-body" hidden>
         <div class="proposal-summary-box">
-          <span class="proposal-eyebrow">Resumen de cambios propuestos</span>
+          <span class="proposal-eyebrow">Esto es lo que cambiaría</span>
           <p id="ai-summary-text" class="proposal-summary-text"></p>
         </div>
 
         <div class="proposal-changes-block">
-          <h3>Cambios detectados</h3>
+          <h3>Detalle de cambios</h3>
           <ul id="ai-changes-list" class="changes-list"></ul>
         </div>
 
         <details id="ai-preview-details" class="proposal-details" hidden>
-          <summary>Ver campos actualizados antes de guardar</summary>
+          <summary>Ver texto completo actualizado</summary>
           <div id="ai-preview-content" class="proposal-preview-content"></div>
         </details>
 
         <p id="ai-review-error" class="inline-error" role="alert" hidden></p>
 
-        <div class="modal-footer modal-footer--stack-mobile">
-          <button id="discard-proposal-btn" class="btn btn--danger-soft" type="button">Descartar propuesta</button>
-          <div class="modal-footer__right">
-            <button id="back-to-dictation-btn" class="btn btn--ghost" type="button">Ajustar texto</button>
-            <button id="confirm-save-btn" class="btn btn--primary" type="button">Confirmar y guardar</button>
+        <div class="modal-footer modal-footer--column modal-footer--inline">
+          <button id="confirm-save-btn" class="btn btn--primary btn--lg btn--full" type="button">Confirmar y guardar</button>
+          <div class="modal-footer__row">
+            <button id="back-to-dictation-btn" class="btn btn--soft btn--lg" type="button">Corregir texto</button>
+            <button id="discard-proposal-btn" class="btn btn--danger-soft btn--lg" type="button">No guardar</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Contenedor de notificaciones Toast -->
+  <!-- Notificaciones -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="./config.js"></script>
