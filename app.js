@@ -160,6 +160,7 @@
     optionsModal: document.getElementById('options-modal'),
     optionsSyncInfo: document.getElementById('options-sync-info'),
     techniqueFilters: document.getElementById('technique-filters'),
+    importDrivePhotosBtn: document.getElementById('import-drive-photos-btn'),
     refreshBtn: document.getElementById('refresh-btn'),
     exportJsonBtn: document.getElementById('export-json-btn'),
     optionsDemoBtn: document.getElementById('options-demo-btn'),
@@ -280,7 +281,9 @@
               item.unidad,
               item.ingrediente || item.nombre || item.paso
             ].filter(Boolean);
-            return parts.join(' ').trim();
+            const base = parts.join(' ').trim();
+            const nota = item.nota_empaque ? String(item.nota_empaque).trim() : '';
+            return nota ? `${base} (${nota})` : base;
           }
           return '';
         })
@@ -1821,6 +1824,45 @@
     el.openOptionsBtn.addEventListener('click', () => {
       updateFriendlyStatus();
       openModal(el.optionsModal);
+    });
+
+    el.importDrivePhotosBtn.addEventListener('click', async () => {
+      if (!navigator.onLine) {
+        showToast('Necesitas internet para leer las fotos nuevas de Drive.', 'error');
+        return;
+      }
+
+      const labelSpan = el.importDrivePhotosBtn.querySelector('span');
+      const originalText = labelSpan.textContent;
+      el.importDrivePhotosBtn.disabled = true;
+      labelSpan.textContent = 'Leyendo fotos de Drive...';
+
+      try {
+        const result = await postToAppsScript({ action: 'procesar_fotos_drive' });
+        const added = Array.isArray(result.procesadas) ? result.procesadas : [];
+        const errs = Array.isArray(result.errores) ? result.errores : [];
+
+        if (added.length > 0) {
+          showToast(
+            added.length === 1
+              ? `¡Se agregó "${added[0]}" al recetario!`
+              : `¡Se agregaron ${added.length} recetas nuevas!`,
+            'ok',
+            4200
+          );
+          await syncRecipes({ exitDemo: true });
+        } else if (errs.length > 0) {
+          showToast(`No se pudo leer una foto: ${errs[0].error || 'error'}`, 'error', 4200);
+        } else {
+          showToast('No había fotos nuevas por agregar.');
+        }
+        closeModal(el.optionsModal);
+      } catch (err) {
+        showToast(`No se pudo procesar Drive: ${err.message}`, 'error', 4200);
+      } finally {
+        el.importDrivePhotosBtn.disabled = false;
+        labelSpan.textContent = originalText;
+      }
     });
 
     el.refreshBtn.addEventListener('click', async () => {
